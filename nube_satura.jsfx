@@ -1,33 +1,71 @@
-desc:Nube Satura - armonicos del sub en paralelo, saturacion (cinta, valvula, duro) con oversampling, radio vieja / lo-fi
-//tags: saturation distortion bass harmonics 808 parallel tape tube lo-fi radio oversampling
+desc:Nube Satura - saturacion multibanda (1 a 4 bandas): cinta, valvula, duro, overdrive, fuzz, foldback, armonicos del sub, con oversampling
+//tags: saturation distortion overdrive fuzz foldback multiband bass harmonics 808 parallel tape tube oversampling
 //author: Kev Meneses + Claude (Claude Code)
 //license: GPL-3.0-or-later
-//version: 1.0.0
+//version: 2.0.0
 
-slider1:0<0,2,1{Armonicos del sub,Saturar todo,Radio vieja}>-Modo
-slider2:0<0,3,1{Suave (tanh),Cinta,Valvula,Duro}>-Tipo de saturacion
-slider3:6<0,24,0.1>-Empuje (dB)
-slider4:0.4<0,1,0.01>-Asimetria (armonicos pares)
-slider5:150<40,400,1>-Sub: corte del grave (Hz)
-slider6:90<30,300,1>-Sub: pasa-altos de los armonicos (Hz)
-slider7:0<0,1,1{12 dB/oct,24 dB/oct}>-Sub: pendiente del pasa-altos
-slider8:0<-24,12,0.1>-Sub: mezcla de armonicos (dB)
-slider9:100<0,100,1>-Saturar todo: mezcla (%)
-slider10:0<-12,12,0.1>-Salida (dB)
-slider11:100<0,100,1>-Radio: cantidad (%)
-slider12:450<20,1500,1>-Radio: graves, corte (Hz, 20 = sin corte)
-slider13:3200<1500,20000,1>-Radio: agudos, corte (Hz, 20000 = sin corte)
-slider14:4<0,12,0.1>-Radio: nasal en 1.6 kHz (dB)
-slider15:-40<-80,-20,0.5>-Radio: estatica (dB, -80 = apagada)
-slider16:12<0,40,0.5>-Radio: vaiven de afinacion (cents)
-slider17:30<0,100,1>-Radio: ancho (%)
-slider18:0<0,16,0.5>-Lo-fi: bits (0 = apagado)
-slider19:1<1,8,0.01>-Lo-fi: reducir muestreo (1 = apagado)
-slider20:-80<-80,-6,0.5>-Crujiente: agudos saturados (dB, -80 = apagado)
-slider21:3000<1000,8000,1>-Crujiente: desde (Hz)
-slider22:1<0,2,1{Apagado,4x,8x}>-Oversampling
-slider23:0<0,1,1{Normal,Solo lo que agrega}>-Escuchar cambios
-slider24:0<0,23,1{-,Nube baja - radio Outro 2 (X2),Nube baja - radio sutil (X4),Nube baja - lo-fi Outro 2 (X8c),Pies en la arena - kick largo,808 - que se oiga en el celular,808 drill - armonicos fuertes,808 reggaeton / dembow - calido,Bajo / reese - presencia,Bus de bajos (kick + 808),Master - cinta suave,Master lo-fi / chill,Voz rap - valvula,Voz drill - agresiva,Bus de bateria - cinta,Snare / clap - crunch,808 rage - distorsion total,Melodia - calidez,Radio vieja (AM),Telefono,Lo-fi - cassette,Lo-fi - sampler 12 bits,Lo-fi - crujiente,Por defecto}>-Cargar preset
+slider1:1<1,4,1>-Bandas
+slider2:150<40,16000,1>-Cruce 1 (Hz)
+slider3:1500<40,16000,1>-Cruce 2 (Hz)
+slider4:6000<40,16000,1>-Cruce 3 (Hz)
+slider5:1<0,2,1{Apagado,4x,8x}>-Oversampling
+slider6:0<0,1,1{Normal,Solo lo que agrega}>-Escuchar cambios
+slider7:0<-24,12,0.1>-Salida (dB)
+slider8:1<0,1,1{Apagada,Automatica}>-Compensar volumen
+slider9:0<0,23,1{-,Pies en la arena - kick largo,808 - que se oiga en el celular,808 drill - armonicos fuertes,808 reggaeton / dembow - calido,Bajo / reese - presencia,Bus de bajos (kick + 808),Master - cinta suave,Master lo-fi / chill,Voz rap - valvula,Voz drill - agresiva,Bus de bateria - cinta,Snare / clap - crunch,Melodia - calidez,808 - grave limpio / medios rotos,808 rage - distorsion total,808 rage - foldback,Voz - cuerpo limpio / presencia saturada,Voz distorsionada,Guitarra / synth sucio,Overdrive - pedal,Fuzz - total,Master multibanda - pegamento,Por defecto}>-Cargar preset
+slider10:0<0,3,1>-Banda en pantalla
+slider11:6<0,48,0.1>-Banda 1: empuje (dB)
+slider12:0<0,6,1{Suave (tanh),Cinta,Valvula,Duro,Overdrive,Fuzz,Foldback}>-Banda 1: tipo
+slider13:0<0,1,0.01>-Banda 1: asimetria
+slider14:1<1,3,1>-Banda 1: etapas
+slider15:1000<200,8000,1>-Banda 1: foco (Hz)
+slider16:0<-12,12,0.1>-Banda 1: foco (dB, 0 = apagado)
+slider17:100<0,100,1>-Banda 1: mezcla (%)
+slider18:0<-24,12,0.1>-Banda 1: volumen (dB)
+slider19:0<0,2,1{Apagado,12 dB/oct,24 dB/oct}>-Banda 1: solo armonicos
+slider20:90<20,2000,1>-Banda 1: pasa-altos de los armonicos (Hz)
+slider21:0<-24,12,0.1>-Banda 1: armonicos (dB)
+slider22:0<0,1,1{No,Si}>-Banda 1: solo
+slider23:0<0,1,1{No,Si}>-Banda 1: bypass
+slider24:6<0,48,0.1>-Banda 2: empuje (dB)
+slider25:0<0,6,1{Suave (tanh),Cinta,Valvula,Duro,Overdrive,Fuzz,Foldback}>-Banda 2: tipo
+slider26:0<0,1,0.01>-Banda 2: asimetria
+slider27:1<1,3,1>-Banda 2: etapas
+slider28:1000<200,8000,1>-Banda 2: foco (Hz)
+slider29:0<-12,12,0.1>-Banda 2: foco (dB, 0 = apagado)
+slider30:100<0,100,1>-Banda 2: mezcla (%)
+slider31:0<-24,12,0.1>-Banda 2: volumen (dB)
+slider32:0<0,2,1{Apagado,12 dB/oct,24 dB/oct}>-Banda 2: solo armonicos
+slider33:90<20,2000,1>-Banda 2: pasa-altos de los armonicos (Hz)
+slider34:0<-24,12,0.1>-Banda 2: armonicos (dB)
+slider35:0<0,1,1{No,Si}>-Banda 2: solo
+slider36:0<0,1,1{No,Si}>-Banda 2: bypass
+slider37:6<0,48,0.1>-Banda 3: empuje (dB)
+slider38:0<0,6,1{Suave (tanh),Cinta,Valvula,Duro,Overdrive,Fuzz,Foldback}>-Banda 3: tipo
+slider39:0<0,1,0.01>-Banda 3: asimetria
+slider40:1<1,3,1>-Banda 3: etapas
+slider41:1000<200,8000,1>-Banda 3: foco (Hz)
+slider42:0<-12,12,0.1>-Banda 3: foco (dB, 0 = apagado)
+slider43:100<0,100,1>-Banda 3: mezcla (%)
+slider44:0<-24,12,0.1>-Banda 3: volumen (dB)
+slider45:0<0,2,1{Apagado,12 dB/oct,24 dB/oct}>-Banda 3: solo armonicos
+slider46:90<20,2000,1>-Banda 3: pasa-altos de los armonicos (Hz)
+slider47:0<-24,12,0.1>-Banda 3: armonicos (dB)
+slider48:0<0,1,1{No,Si}>-Banda 3: solo
+slider49:0<0,1,1{No,Si}>-Banda 3: bypass
+slider50:6<0,48,0.1>-Banda 4: empuje (dB)
+slider51:0<0,6,1{Suave (tanh),Cinta,Valvula,Duro,Overdrive,Fuzz,Foldback}>-Banda 4: tipo
+slider52:0<0,1,0.01>-Banda 4: asimetria
+slider53:1<1,3,1>-Banda 4: etapas
+slider54:1000<200,8000,1>-Banda 4: foco (Hz)
+slider55:0<-12,12,0.1>-Banda 4: foco (dB, 0 = apagado)
+slider56:100<0,100,1>-Banda 4: mezcla (%)
+slider57:0<-24,12,0.1>-Banda 4: volumen (dB)
+slider58:0<0,2,1{Apagado,12 dB/oct,24 dB/oct}>-Banda 4: solo armonicos
+slider59:90<20,2000,1>-Banda 4: pasa-altos de los armonicos (Hz)
+slider60:0<-24,12,0.1>-Banda 4: armonicos (dB)
+slider61:0<0,1,1{No,Si}>-Banda 4: solo
+slider62:0<0,1,1{No,Si}>-Banda 4: bypass
 
 in_pin:Entrada L
 in_pin:Entrada R
@@ -43,13 +81,23 @@ gfx_ext_retina = 1;
 upc = 0;                             // subir: (L-1) fases x 24 coef. (hasta 168)
 dnc = 200;                           // filtro completo: 24 L + 1 coef. (hasta 193)
 os_dk = 400; os_dh = 500;            // bajar: coef. no nulos de la mitad (el filtro es simetrico)
-xhL = 600; xhR = 700;                // historial de entrada (32, escrito dos veces)
-cbL = 800; cbR = 1400;               // residuo a 4x/8x (256, escrito dos veces)
-dvL = 2000; dvR = 2040; dxL = 2080; dxR = 2120; dpo = 2160; das = 2200;   // retrasos de 24 (anillos de 32)
 OSLAT = 24;
 NH = 1000; histIn = 3000; histOut = 4000; histAdd = 5000;
 hitmem = 6000; kl = 7100;
-bufsz = 4096; buf0 = 8000; buf1 = buf0 + bufsz;   // vaiven de la radio
+// por banda (b = 0..3): oversampling en BB(b) = 10000 + 1500 b: historial de entrada L/R (32, escrito dos veces),
+// residuo L/R (256, escrito dos veces), retrasos de 24 (anillos de 32) de la senal empujada y de la seca
+BOS = 10000; BOSW = 1500;
+O_XHL = 0; O_XHR = 64; O_CBL = 128; O_CBR = 640; O_DVL = 1152; O_DVR = 1184; O_DXL = 1216; O_DXR = 1248; O_N = 1280;
+// parametros y filtros por banda en BP(b) = 20000 + 200 b
+BPM = 20000; BPW = 200;
+P_GIN = 0; P_POST = 1; P_TY = 2; P_BIAS = 3; P_FB = 4; P_DC = 5; P_STG = 6; P_MIX = 7; P_VOL = 8; P_HARM = 9; P_HG = 10;
+P_FOCO = 11; P_BYP = 12; P_ON = 13;
+C_PRE = 20; C_POST = 25; C_HP1 = 30; C_HP2 = 35;               // coeficientes [b0 b1 b2 a1 a2]
+Z_PREL = 50; Z_PRER = 52; Z_POSTL = 54; Z_POSTR = 56; Z_H1L = 58; Z_H1R = 60; Z_H2L = 62; Z_H2R = 64; Z_DCL = 66; Z_DCR = 68;
+XC = 21000;                          // cruces: coef. SVF [a1 a2 a3] de cA, cB, cC
+XSL = 21100; XSR = 21140;            // estados de los SVF del cruce (por canal)
+XBL = 21200; XBR = 21210;            // bandas de la muestra actual
+BADD = 21300;                        // maximo de lo que agrega cada banda (para la grafica)
 
 // ---------------------------------------------------------------- utilidades
 function clamp(x, a, b) ( x < a ? a : x > b ? b : x );
@@ -63,56 +111,72 @@ function dlog(n, a, b) ( a * (b / a) ^ n );
 function nlin(v, a, b) ( (v - a) / (b - a) );
 function dlin(n, a, b) ( a + (b - a) * n );
 function sset(i, v) ( slider(i) = v; slider_automate(2 ^ (i - 1)); );
+function bsl(b, k) ( 11 + 13 * b + k );   // numero de slider de la banda b, campo k
 
 // ---------------------------------------------------------------- curvas de saturacion (pendiente 1 en el centro)
-// 0 suave: tanh (la de claude_sub_sat y claude_radio) | 1 cinta: x / sqrt(1 + x^2), entra antes y redondea mas
+// 0 suave: tanh | 1 cinta: x / sqrt(1 + x^2), entra antes y redondea mas
 // 2 valvula: la de cinta corrida (asimetrica: armonicos pares desde poco nivel, satura antes del lado positivo)
 // 3 duro: x / (1 + x^6)^(1/6), recorte casi duro pero sin esquina (la esquina aliasea aunque haya oversampling)
+// 4 overdrive: recorte asimetrico tipo pedal: arriba x / (1 + x^4)^(1/4) hasta 1, abajo 0.6 tanh(x / 0.6)
+// 5 fuzz: recorte casi duro (orden 8) mas un rectificado suave (octava arriba, sin esquina en el cero)
+// 6 foldback: sin(x): desde pi/2 la onda se dobla hacia adentro (armonicos raros; con mucho empuje, aliasing a proposito)
 VC = 0.35; VA = VC / sqrt(1 + VC * VC); VG = (1 + VC * VC) ^ 1.5;
 function shp(x) local(e a)
 (
   ty == 0 ? ( x > 20 ? 1 : x < -20 ? -1 : ( e = exp(2 * x); (e - 1) / (e + 1) ) ) :
   ty == 1 ? x / sqrt(1 + x * x) :
   ty == 2 ? ( a = x + VC; (a / sqrt(1 + a * a) - VA) * VG ) :
-  ( a = x * x; x / (1 + a * a * a) ^ (1 / 6) );
+  ty == 3 ? ( a = x * x; x / (1 + a * a * a) ^ (1 / 6) ) :
+  ty == 4 ? ( x >= 0 ? ( a = x * x; x / sqrt(sqrt(1 + a * a)) ) :
+              ( a = x / 0.6; a < -20 ? -0.6 : ( e = exp(2 * a); 0.6 * (e - 1) / (e + 1) ) ) ) :
+  ty == 5 ? ( a = x * x; a = x / sqrt(sqrt(sqrt(1 + (a * a) * (a * a)))); a + 0.35 * (sqrt(a * a + 0.01) - 0.1) ) :
+  sin(x);
 );
-// tanh para el excitador "crujiente" (como en claude_radio)
-function th_a(x) local(e) ( x > 20 ? 1 : x < -20 ? -1 : ( e = exp(2 * x); (e - 1) / (e + 1) ) );
+// la curva elegida, 1 a 3 pasadas (cada pasada con la asimetria)
+function chain(u) ( loop(stg, u = shp(u + bias) - fb; ); u; );
 // copia para la interfaz (otro hilo)
 function shp_ui(t, x) local(ue ua)
 (
   t == 0 ? ( x > 20 ? 1 : x < -20 ? -1 : ( ue = exp(2 * x); (ue - 1) / (ue + 1) ) ) :
   t == 1 ? x / sqrt(1 + x * x) :
   t == 2 ? ( ua = x + VC; (ua / sqrt(1 + ua * ua) - VA) * VG ) :
-  ( ua = x * x; x / (1 + ua * ua * ua) ^ (1 / 6) );
+  t == 3 ? ( ua = x * x; x / (1 + ua * ua * ua) ^ (1 / 6) ) :
+  t == 4 ? ( x >= 0 ? ( ua = x * x; x / sqrt(sqrt(1 + ua * ua)) ) :
+             ( ua = x / 0.6; ua < -20 ? -0.6 : ( ue = exp(2 * ua); 0.6 * (ue - 1) / (ue + 1) ) ) ) :
+  t == 5 ? ( ua = x * x; ua = x / sqrt(sqrt(sqrt(1 + (ua * ua) * (ua * ua)))); ua + 0.35 * (sqrt(ua * ua + 0.01) - 0.1) ) :
+  sin(x);
 );
+function chain_ui(t, u, bi, st) local(uf) ( uf = shp_ui(t, bi); loop(st, u = shp_ui(t, u + bi) - uf; ); u; );
 
-// ---------------------------------------------------------------- filtros
-// forma directa I, la de claude_sub_sat (modo sub)
-function bq1(x) instance(b0 b1 b2 a1 a2 x1 x2 y1 y2) local(y)
-( y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; y; );
-function setlp(f) instance(b0 b1 b2 a1 a2) local(w c s al a0)
-( w = 2 * $pi * f / srate; c = cos(w); s = sin(w); al = s / (2 * 0.70710678); a0 = 1 + al;
-  b0 = (1 - c) / 2 / a0; b1 = (1 - c) / a0; b2 = (1 - c) / 2 / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; );
-function sethp(f q) instance(b0 b1 b2 a1 a2) local(w c s al a0)
-( w = 2 * $pi * f / srate; c = cos(w); s = sin(w); al = s / (2 * q); a0 = 1 + al;
-  b0 = (1 + c) / 2 / a0; b1 = -(1 + c) / a0; b2 = (1 + c) / 2 / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; );
-// forma directa II transpuesta y disenio de claude_radio (modo radio)
-function bqset(kind f q g) instance(b0 b1 b2 a1 a2) local(w c s al A a0)
+// ---------------------------------------------------------------- filtros (solo el hilo de audio; estado en memoria)
+K2 = sqrt(2);
+// biquad en forma directa II transpuesta: c = [b0 b1 b2 a1 a2], z = 2 estados
+function bqm(x, c, z) local(y) ( y = c[0] * x + z[0]; z[0] = c[1] * x - c[3] * y + z[1]; z[1] = c[2] * x - c[4] * y; y; );
+// SVF trapezoidal (Simper), Butterworth: devuelve el pasa-bajos; deja el pasa-altos en sv_hp y el pasa-banda en sv_bp
+function svm(x, c, s) local(v1 v2 v3)
 (
-  w = 2 * $pi * min(f, srate * 0.45) / srate; c = cos(w); s = sin(w); al = s / (2 * q);
-  kind == 0 ? ( a0 = 1 + al; b0 = (1 + c) / 2 / a0; b1 = -(1 + c) / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0; ) :
-  kind == 1 ? ( a0 = 1 + al; b0 = (1 - c) / 2 / a0; b1 = (1 - c) / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0; ) :
-  ( A = 10 ^ (g / 40); a0 = 1 + al / A; b0 = (1 + al * A) / a0; b1 = -2 * c / a0; b2 = (1 - al * A) / a0; a1 = b1; a2 = (1 - al / A) / a0; );
+  v3 = x - s[1]; v1 = c[0] * s[0] + c[1] * v3; v2 = s[1] + c[1] * s[0] + c[2] * v3;
+  s[0] = 2 * v1 - s[0]; s[1] = 2 * v2 - s[1];
+  sv_hp = x - K2 * v1 - v2; sv_bp = v1; v2;
 );
-function bq(x) instance(b0 b1 b2 a1 a2 z1 z2) local(y)
-( y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; y; );
+// cruce Linkwitz-Riley de 4o orden (como Nube Transient): graves en xlo, agudos en xhi (xlo + xhi = pasa-todo)
+function lr4m(x, c, s) local(l1 h1) ( l1 = svm(x, c, s); h1 = sv_hp; xlo = svm(l1, c, s + 2); svm(h1, c, s + 4); xhi = sv_hp; );
+// pasa-todo de 2o orden = lo que la suma de un cruce LR4 le hace a la fase (para alinear las otras bandas)
+function apm(x, c, s) ( svm(x, c, s); x - 2 * K2 * sv_bp; );
 // quita la continua que dejan las curvas asimetricas (pasa-altos de 1er orden, 10 Hz)
-function dcb(x) instance(x1 y1) local(y) ( y = x - x1 + dcR * y1; x1 = x; y1 = y; y; );
+function dcm(x, s) local(y) ( y = x - s[0] + dck * s[1]; s[0] = x; s[1] = y; y; );
+// disenios (los llama update_params, en el hilo de audio)
+function setsvf(c, f) local(g) ( g = tan($pi * f / srate); c[0] = 1 / (1 + g * (g + K2)); c[1] = g * c[0]; c[2] = g * c[1]; );
+function sethpm(c, f, q) local(w cs al a0)
+( w = 2 * $pi * f / srate; cs = cos(w); al = sin(w) / (2 * q); a0 = 1 + al;
+  c[0] = (1 + cs) / 2 / a0; c[1] = -(1 + cs) / a0; c[2] = c[0]; c[3] = -2 * cs / a0; c[4] = (1 - al) / a0; );
+function setbellm(c, f, g) local(w cs al A a0)
+( w = 2 * $pi * min(f, srate * 0.45) / srate; cs = cos(w); al = sin(w) / (2 * 0.8); A = 10 ^ (g / 40); a0 = 1 + al / A;
+  c[0] = (1 + al * A) / a0; c[1] = -2 * cs / a0; c[2] = (1 - al * A) / a0; c[3] = c[1]; c[4] = (1 - al / A) / a0; );
 
 // ---------------------------------------------------------------- oversampling 4x / 8x
 // Sinc con ventana de Kaiser (beta 6.2), 24 L + 1 coeficientes: plano hasta 20 kHz, -64 dB desde 28 kHz (a 48 kHz).
-// Latencia 24 muestras con los dos factores. Generaliza el de Nube Clip.
+// Latencia 24 muestras con los dos factores. Generaliza el de Nube Clip. Cada banda tiene su historial.
 function bessel0(x) local(s t k)
 ( s = 1; t = 1; k = 1; while (t > 0.000000000001 * s) ( t *= (x / (2 * k)) ^ 2; s += t; k += 1; ); s; );
 function os_design(L) local(k n w sum p j ps i NT)
@@ -138,12 +202,13 @@ function os_design(L) local(k n w sum p j ps i NT)
   ND = i; dhc = dnc[CEN];
 );
 // residuo de una muestra a la frecuencia alta: lo que la curva le quita (o le agrega) a la senal
-function os_put(u, cb, pos) local(r) ( r = u - (shp(u + bias) - fb); cb[pos] = r; cb[pos + 256] = r; );
-// Un paso a la frecuencia original (L y R juntos). Sube v a L x, pasa cada muestra por la curva y deja en os_dL/os_dR
-// el residuo (v - curva(v)) ya filtrado y bajado; la salida es v retrasado - residuo. La parte lineal pasa intacta y
-// todo lo que la curva genera queda limitado a 20 kHz antes de volver a 48 kHz (sin aliasing).
-function os_step(vL, vR) local(p j aL aR pL pR cp h k i)
+function os_put(u, cb, pos) local(r) ( r = u - chain(u); cb[pos] = r; cb[pos + 256] = r; );
+// Un paso a la frecuencia original (L y R juntos) para la banda con bloque B. Sube v a L x, pasa cada muestra por la
+// curva y deja en os_dL/os_dR el residuo (v - curva(v)) ya filtrado y bajado; la salida es v retrasado - residuo. La
+// parte lineal pasa intacta y todo lo que la curva genera queda limitado a 20 kHz antes de volver a 48 kHz.
+function os_step(vL, vR, B) local(xhL xhR cbL cbR p j aL aR pL pR cp h k i)
 (
+  xhL = B + O_XHL; xhR = B + O_XHR; cbL = B + O_CBL; cbR = B + O_CBR;
   xhL[xw] = vL; xhL[xw + 32] = vL; xhR[xw] = vR; xhR[xw + 32] = vR;
   pL = xhL + xw + 32; pR = xhR + xw + 32;
   i = cw & 255;
@@ -161,55 +226,63 @@ function os_step(vL, vR) local(p j aL aR pL pR cp h k i)
   loop(ND, k = os_dk[i]; h = os_dh[i]; aL += h * (pL[-k] + pL[k - 2 * CEN]); aR += h * (pR[-k] + pR[k - 2 * CEN]); i += 1; );
   os_dL = aL; os_dR = aR;
 );
-function os_reset()
-(
-  memset(xhL, 0, 64); memset(xhR, 0, 64); memset(cbL, 0, 512); memset(cbR, 0, 512);
-  memset(dvL, 0, 240); xw = 0; cw = 0; dw = 0;
-);
+function os_reset() local(b)
+( b = 0; loop(4, memset(BOS + b * BOSW, 0, O_N); b += 1; ); xw = 0; cw = 0; dw = 0; );
 
 // ---------------------------------------------------------------- parametros
-function update_params()
+// compensacion de volumen: rms de un seno de -18 dBFS contra el mismo seno saturado (sin la continua)
+function calc_comp(g) local(i x y s1 s2 v)
 (
-  md = slider1; ty = slider2; bias = slider4; fb = shp(bias);
-  asym = bias > 0 || ty == 2;
-  gin = 10 ^ (slider3 / 20);
-  gout = 10 ^ (slider10 / 20);
-  mixh = 10 ^ (slider8 / 20); wm = slider9 / 100;
-  dlt = slider23;
-  slider22 != os ? ( os = slider22; os ? os_design(os == 1 ? 4 : 8); os_reset(); );
+  s1 = s2 = 0; i = 0;
+  loop(64, x = 0.125 * sin(2 * $pi * i / 64); y = chain(g * x) / g; s1 += y; s2 += y * y; i += 1; );
+  v = s2 / 64 - (s1 / 64) ^ 2;
+  clamp(0.125 / sqrt(2) / sqrt(max(v, 0.000000000000000000000000000001)), 0.25, 63);
+);
+function sort3(a, b, c) local(t)
+( a > b ? ( t = a; a = b; b = t; ); b > c ? ( t = b; b = c; c = t; ); a > b ? ( t = a; a = b; b = t; ); s_a = a; s_b = b; s_c = c; );
+function update_params() local(b P k harm anysolo)
+(
+  nb = clamp(floor(slider1 + 0.5), 1, 4);
+  nb == 2 ? ( xfa = slider2; ) :
+  nb == 3 ? ( sort3(slider2, slider3, 1000000); xfa = s_a; xfb = s_b; ) :
+  nb == 4 ? ( sort3(slider2, slider3, slider4); xfa = s_a; xfb = s_b; xfc = s_c; );
+  setsvf(XC, xfa); setsvf(XC + 3, xfb); setsvf(XC + 6, xfc);
+  slider5 != os ? ( os = slider5; os ? os_design(os == 1 ? 4 : 8); os_reset(); );
   pdc_delay = os ? OSLAT : 0; pdc_bot_ch = 0; pdc_top_ch = 2;
-  // sub (los filtros de claude_sub_sat; 24 dB/oct = Butterworth de 4o orden)
-  lpL.setlp(slider5); lpR.setlp(slider5);
-  slope = slider7;
-  slope ? (
-    h1L.sethp(slider6, 0.5411961); h1R.sethp(slider6, 0.5411961); h2L.sethp(slider6, 1.3065630); h2R.sethp(slider6, 1.3065630);
-  ) : ( h1L.sethp(slider6, 0.70710678); h1R.sethp(slider6, 0.70710678); );
-  dcR = exp(-2 * $pi * 10 / srate);
-  // radio (como claude_radio con "Desde" ya pasado: la cantidad reemplaza a la rampa; se automatiza)
-  amt = slider11 / 100;
-  fh = 20 * (slider12 / 20) ^ amt; fl = 20000 * (slider13 / 20000) ^ amt;
-  r1L.bqset(0, fh, 0.707, 0); r2L.bqset(0, fh, 0.707, 0); r1R.bqset(0, fh, 0.707, 0); r2R.bqset(0, fh, 0.707, 0);
-  t1L.bqset(1, fl, 0.707, 0); t2L.bqset(1, fl, 0.707, 0); t1R.bqset(1, fl, 0.707, 0); t2R.bqset(1, fl, 0.707, 0);
-  nzL.bqset(2, 1600, 1.0, slider14 * amt); nzR.bqset(2, 1600, 1.0, slider14 * amt);
-  nh.bqset(0, fh, 0.707, 0); nlp.bqset(1, fl, 0.707, 0);
-  exL.bqset(0, slider21, 0.707, 0); exR.bqset(0, slider21, 0.707, 0); exg = 10 ^ (slider20 / 20);
-  depmax = slider16 / 1200 * srate / (2 * $pi * 4.5);   // muestras de vaiven para +-cents a 4.5 Hz
-  stat_on = slider15 > -79.9; stat_a = 10 ^ (slider15 / 20);
+  dlt = slider6; gout = 10 ^ (slider7 / 20); autog = slider8;
+  dck = exp(-2 * $pi * 10 / srate);
+  anysolo = 0; b = 0; loop(nb, slider(bsl(b, 11)) ? anysolo = 1; b += 1; );
+  b = 0;
+  loop(4,
+    P = BPM + b * BPW;
+    ty = floor(slider(bsl(b, 1)) + 0.5); bias = slider(bsl(b, 2)); stg = clamp(floor(slider(bsl(b, 3)) + 0.5), 1, 3);
+    fb = shp(bias);
+    P[P_TY] = ty; P[P_BIAS] = bias; P[P_FB] = fb; P[P_STG] = stg;
+    P[P_GIN] = 10 ^ (slider(bsl(b, 0)) / 20);
+    harm = floor(slider(bsl(b, 8)) + 0.5); P[P_HARM] = harm;
+    P[P_POST] = (autog && !harm ? calc_comp(P[P_GIN]) : 1) / P[P_GIN];
+    P[P_DC] = bias > 0 || ty == 2 || ty == 4 || ty == 5;
+    P[P_FOCO] = slider(bsl(b, 5)) != 0;
+    setbellm(P + C_PRE, slider(bsl(b, 4)), slider(bsl(b, 5))); setbellm(P + C_POST, slider(bsl(b, 4)), -slider(bsl(b, 5)));
+    P[P_MIX] = slider(bsl(b, 6)) / 100; P[P_VOL] = 10 ^ (slider(bsl(b, 7)) / 20);
+    // pasa-altos de los armonicos (los de claude_sub_sat; 24 dB/oct = Butterworth de 4o orden)
+    harm == 2 ? ( sethpm(P + C_HP1, slider(bsl(b, 9)), 0.5411961); sethpm(P + C_HP2, slider(bsl(b, 9)), 1.3065630); )
+              : sethpm(P + C_HP1, slider(bsl(b, 9)), 0.70710678);
+    P[P_HG] = 10 ^ (slider(bsl(b, 10)) / 20);
+    P[P_BYP] = slider(bsl(b, 12)) != 0;
+    P[P_ON] = !anysolo || slider(bsl(b, 11)) != 0;
+    b += 1;
+  );
+  sel = clamp(floor(slider10 + 0.5), 0, nb - 1);
   ka = exp(-1 / (0.03 * srate));
   hslot = floor(0.006 * srate);
   ke = 1 - exp(-1 / (0.3 * srate));
 );
 
-// estado del audio desde cero (como claude_radio: REAPER vuelve a correr @init al dar play o renderizar, pero no borra
-// las variables que @init no toca)
-as = 0; ph = 0; wp = 0; hc = 0; ho0 = ho1 = 0; memset(buf0, 0, 2 * bufsz);
-lpL.x1 = lpL.x2 = lpL.y1 = lpL.y2 = lpR.x1 = lpR.x2 = lpR.y1 = lpR.y2 = 0;
-h1L.x1 = h1L.x2 = h1L.y1 = h1L.y2 = h1R.x1 = h1R.x2 = h1R.y1 = h1R.y2 = 0;
-h2L.x1 = h2L.x2 = h2L.y1 = h2L.y2 = h2R.x1 = h2R.x2 = h2R.y1 = h2R.y2 = 0;
-r1L.z1 = r1L.z2 = r2L.z1 = r2L.z2 = r1R.z1 = r1R.z2 = r2R.z1 = r2R.z2 = 0;
-t1L.z1 = t1L.z2 = t2L.z1 = t2L.z2 = t1R.z1 = t1R.z2 = t2R.z1 = t2R.z2 = 0;
-nzL.z1 = nzL.z2 = nzR.z1 = nzR.z2 = nh.z1 = nh.z2 = nlp.z1 = nlp.z2 = exL.z1 = exL.z2 = exR.z1 = exR.z2 = 0;
-dc0.x1 = dc0.y1 = dc1.x1 = dc1.y1 = 0;
+// estado del audio desde cero (REAPER vuelve a correr @init al dar play o renderizar, pero no borra las variables que
+// @init no toca)
+_b = 0; loop(4, memset(BPM + _b * BPW + Z_PREL, 0, 20); _b += 1; );
+memset(XSL, 0, 80); memset(BADD, 0, 4);
 os = -1;
 update_params();
 _i = 0; loop(NH, histIn[_i] = histOut[_i] = histAdd[_i] = -200; _i += 1; );
@@ -218,73 +291,82 @@ _i = 0; loop(NH, histIn[_i] = histOut[_i] = histAdd[_i] = -200; _i += 1; );
 NPRESETS = 23;
 function preset_name(n)
 (
-  n == 1 ? "Nube baja - radio Outro 2 (X2)" :
-  n == 2 ? "Nube baja - radio sutil (X4)" :
-  n == 3 ? "Nube baja - lo-fi Outro 2 (X8c)" :
-  n == 4 ? "Pies en la arena - kick largo" :
-  n == 5 ? "808 - que se oiga en el celular" :
-  n == 6 ? "808 drill - armonicos fuertes" :
-  n == 7 ? "808 reggaeton / dembow - calido" :
-  n == 8 ? "Bajo / reese - presencia" :
-  n == 9 ? "Bus de bajos (kick + 808)" :
-  n == 10 ? "Master - cinta suave" :
-  n == 11 ? "Master lo-fi / chill" :
-  n == 12 ? "Voz rap - valvula" :
-  n == 13 ? "Voz drill - agresiva" :
-  n == 14 ? "Bus de bateria - cinta" :
-  n == 15 ? "Snare / clap - crunch" :
-  n == 16 ? "808 rage - distorsion total" :
-  n == 17 ? "Melodia - calidez" :
-  n == 18 ? "Radio vieja (AM)" :
-  n == 19 ? "Telefono" :
-  n == 20 ? "Lo-fi - cassette" :
-  n == 21 ? "Lo-fi - sampler 12 bits" :
-  n == 22 ? "Lo-fi - crujiente" :
+  n == 1 ? "Pies en la arena - kick largo" :
+  n == 2 ? "808 - que se oiga en el celular" :
+  n == 3 ? "808 drill - armonicos fuertes" :
+  n == 4 ? "808 reggaeton / dembow - calido" :
+  n == 5 ? "Bajo / reese - presencia" :
+  n == 6 ? "Bus de bajos (kick + 808)" :
+  n == 7 ? "Master - cinta suave" :
+  n == 8 ? "Master lo-fi / chill" :
+  n == 9 ? "Voz rap - valvula" :
+  n == 10 ? "Voz drill - agresiva" :
+  n == 11 ? "Bus de bateria - cinta" :
+  n == 12 ? "Snare / clap - crunch" :
+  n == 13 ? "Melodia - calidez" :
+  n == 14 ? "808 - grave limpio / medios rotos" :
+  n == 15 ? "808 rage - distorsion total" :
+  n == 16 ? "808 rage - foldback" :
+  n == 17 ? "Voz - cuerpo limpio / presencia saturada" :
+  n == 18 ? "Voz distorsionada" :
+  n == 19 ? "Guitarra / synth sucio" :
+  n == 20 ? "Overdrive - pedal" :
+  n == 21 ? "Fuzz - total" :
+  n == 22 ? "Master multibanda - pegamento" :
   n == 23 ? "Por defecto" : "";
 );
-// pc(modo, tipo, empuje, asimetria, salida)
-function pc(m, t, e, a, o) ( sset(1, m); sset(2, t); sset(3, e); sset(4, a); sset(10, o); );
-// psub(corte, pasa-altos, pendiente, mezcla dB)
-function psub(c, h, s, x) ( sset(5, c); sset(6, h); sset(7, s); sset(8, x); );
-// prad(graves, agudos, nasal, estatica, vaiven, ancho) y plo(bits, muestreo, crujiente, desde)
-function prad(g, a, n, e, v, w) ( sset(12, g); sset(13, a); sset(14, n); sset(15, e); sset(16, v); sset(17, w); );
-function plo(b, m, c, d) ( sset(18, b); sset(19, m); sset(20, c); sset(21, d); );
-function load_preset(n)
+// pg(bandas, cruce1, cruce2, cruce3, salida)
+function pg(n, c1, c2, c3, o) ( sset(1, n); sset(2, c1); sset(3, c2); sset(4, c3); sset(7, o); );
+// pb(banda, empuje, tipo, asimetria, etapas, foco Hz, foco dB, mezcla)
+function pb(b, e, t, a, st, ff, fd, mx)
+( sset(bsl(b, 0), e); sset(bsl(b, 1), t); sset(bsl(b, 2), a); sset(bsl(b, 3), st); sset(bsl(b, 4), ff); sset(bsl(b, 5), fd);
+  sset(bsl(b, 6), mx); );
+// armonicos del sub: banda de abajo saturada y solo sus armonicos sumados; la de arriba intacta
+// psub(corte, tipo, empuje, asimetria, pasa-altos, pendiente 0/1, armonicos dB)
+function psub(c, t, e, a, hp, sl, hd)
+( pg(2, c, 1500, 6000, 0); pb(0, e, t, a, 1, 1000, 0, 100); sset(bsl(0, 8), 1 + sl); sset(bsl(0, 9), hp); sset(bsl(0, 10), hd);
+  sset(bsl(1, 12), 1); );
+function load_preset(n) local(b)
 (
-  // primero todo por defecto (los de claude_sub_sat y claude_radio)
-  pc(0, 0, 6, 0.4, 0); psub(150, 90, 0, 0); sset(9, 100); sset(11, 100);
-  prad(450, 3200, 4, -40, 12, 30); plo(0, 1, -80, 3000); sset(22, 1); sset(23, 0);
-  // radio de Nube baja (Outro 2, pruebas X2 y X4) y lo-fi (X8c; sin la cinta de vinilo, que es otra pista)
-  n == 1 ? ( pc(2, 0, 6, 0, 1); prad(450, 3200, 4, -40, 12, 30); ) :
-  n == 2 ? ( pc(2, 0, 2, 0, 0.7); prad(100, 8000, 1, -55, 4, 75); ) :
-  n == 3 ? ( pc(2, 0, 0, 0, 0); prad(20, 20000, 0, -52.5, 0, 100); plo(9.5, 2.5, -80, 3000); ) :
-  // armonicos del sub (n 4 = claude_sub_sat tal como esta en el kick largo de Pies en la arena)
-  n == 4 ? ( pc(0, 0, 6, 0.4, 0); psub(150, 90, 0, 0); ) :
-  n == 5 ? ( pc(0, 2, 12, 0.2, 0); psub(120, 100, 1, 6); ) :
-  n == 6 ? ( pc(0, 3, 12, 0.2, 0); psub(150, 110, 1, 6); ) :
-  n == 7 ? ( pc(0, 2, 9, 0.2, 0); psub(140, 90, 1, -2); ) :
-  n == 8 ? ( pc(0, 1, 9, 0.4, 0); psub(250, 150, 1, 0); ) :
-  n == 9 ? ( pc(0, 1, 8, 0.3, 0); psub(130, 100, 1, -1); ) :
-  // saturar todo
-  n == 10 ? ( pc(1, 1, 3, 0.1, 0); sset(9, 100); ) :
-  n == 11 ? ( pc(1, 1, 8, 0.2, -1); sset(9, 60); ) :
-  n == 12 ? ( pc(1, 2, 6, 0, 0); sset(9, 40); ) :
-  n == 13 ? ( pc(1, 3, 12, 0, -1); sset(9, 30); ) :
-  n == 14 ? ( pc(1, 1, 6, 0.1, -1); sset(9, 70); ) :
-  n == 15 ? ( pc(1, 3, 9, 0, -1); sset(9, 50); ) :
-  n == 16 ? ( pc(1, 3, 18, 0.2, -3); sset(9, 100); ) :
-  n == 17 ? ( pc(1, 2, 4, 0, 0); sset(9, 100); ) :
-  // radio vieja y lo-fi
-  n == 18 ? ( pc(2, 0, 9, 0, 1); prad(500, 3000, 5, -38, 15, 0); ) :
-  n == 19 ? ( pc(2, 3, 12, 0, 2); prad(300, 3400, 6, -80, 0, 0); ) :
-  n == 20 ? ( pc(2, 1, 4, 0.1, 0); prad(20, 9000, 0, -55, 8, 80); ) :
-  n == 21 ? ( pc(2, 0, 3, 0, 0); prad(20, 20000, 0, -80, 0, 100); plo(12, 1.75, -80, 3000); ) :
-  n == 22 ? ( pc(2, 0, 0, 0, 0); prad(20, 20000, 0, -52, 0, 100); plo(0, 1, -10, 3000); );
+  // primero todo por defecto
+  pg(1, 150, 1500, 6000, 0); sset(5, 1); sset(6, 0); sset(8, 1); sset(10, 0);
+  b = 0;
+  loop(4,
+    pb(b, 6, 0, 0, 1, 1000, 0, 100); sset(bsl(b, 7), 0); sset(bsl(b, 8), 0); sset(bsl(b, 9), 90); sset(bsl(b, 10), 0);
+    sset(bsl(b, 11), 0); sset(bsl(b, 12), 0);
+    b += 1;
+  );
+  // armonicos del sub (n 1 = claude_sub_sat tal como esta en el kick largo de Pies en la arena)
+  n == 1 ? psub(150, 0, 6, 0.4, 90, 0, 0) :
+  n == 2 ? psub(140, 2, 12, 0.2, 100, 1, 7) :
+  n == 3 ? psub(150, 3, 12, 0.2, 110, 1, 6) :
+  n == 4 ? psub(140, 2, 9, 0.2, 90, 1, -2) :
+  n == 5 ? psub(250, 1, 9, 0.4, 150, 1, 0) :
+  n == 6 ? psub(130, 1, 8, 0.3, 100, 1, -1) :
+  // una banda
+  n == 7 ? ( pb(0, 3, 1, 0.1, 1, 1000, 0, 100); ) :
+  n == 8 ? ( sset(7, -1); pb(0, 8, 1, 0.2, 1, 1000, 0, 60); ) :
+  n == 9 ? ( pb(0, 6, 2, 0, 1, 1000, 0, 40); ) :
+  n == 10 ? ( sset(7, -1); pb(0, 12, 3, 0, 1, 1000, 0, 30); ) :
+  n == 11 ? ( sset(7, -1); pb(0, 6, 1, 0.1, 1, 1000, 0, 70); ) :
+  n == 12 ? ( sset(7, -1); pb(0, 9, 3, 0, 1, 1000, 0, 50); ) :
+  n == 13 ? ( pb(0, 4, 2, 0, 1, 1000, 0, 100); ) :
+  // multibanda y overdrive
+  n == 14 ? ( pg(2, 100, 1500, 6000, 0); sset(bsl(0, 12), 1); pb(1, 24, 4, 0.1, 1, 800, 6, 100); ) :
+  n == 15 ? ( pg(2, 120, 1500, 6000, -2); pb(0, 6, 1, 0.1, 1, 1000, 0, 100); pb(1, 30, 5, 0, 2, 1200, 6, 100); ) :
+  n == 16 ? ( pg(2, 120, 1500, 6000, -2); pb(0, 3, 1, 0, 1, 1000, 0, 100); pb(1, 18, 6, 0.1, 1, 1000, 0, 80); ) :
+  n == 17 ? ( pg(2, 2000, 1500, 6000, 0); sset(bsl(0, 12), 1); pb(1, 12, 2, 0, 1, 1000, 0, 50); ) :
+  n == 18 ? ( sset(7, -1); pb(0, 30, 4, 0, 2, 1500, 9, 100); ) :
+  n == 19 ? ( sset(7, -2); pb(0, 24, 5, 0, 1, 800, 6, 100); ) :
+  n == 20 ? ( sset(7, -1); pb(0, 24, 4, 0.1, 1, 900, 6, 100); ) :
+  n == 21 ? ( sset(7, -3); pb(0, 36, 5, 0, 2, 1000, 0, 100); ) :
+  n == 22 ? ( pg(4, 120, 1000, 6000, 0); pb(0, 3, 1, 0.1, 1, 1000, 0, 100); pb(1, 2, 1, 0, 1, 1000, 0, 100);
+              pb(2, 3, 2, 0, 1, 1000, 0, 70); pb(3, 2, 1, 0, 1, 1000, 0, 60); );
   upd = 1;
 );
 
 @slider
-slider24 > 0 ? ( _pn = floor(slider24 + 0.5); slider24 = 0; slider_automate(2 ^ 23); load_preset(_pn); );
+slider9 > 0 ? ( _pn = floor(slider9 + 0.5); slider9 = 0; slider_automate(2 ^ 8); load_preset(_pn); );
 update_params();
 
 @block
@@ -292,74 +374,71 @@ upd ? ( upd = 0; update_params(); );
 
 @sample
 a_inL = spl0; a_inR = spl1;
-md == 2 ? (
-  // ---- radio vieja (claude_radio): vaiven, ancho, pasa-banda, nasal; despues satura con la curva elegida
-  as = amt + (as - amt) * ka;
-  drive = 10 ^ (slider3 * as / 20); wid = 1 - (1 - slider17 / 100) * as;
-  post = (1 + (drive - 1) * 0.35) / drive;
-  buf0[wp] = spl0; buf1[wp] = spl1;
-  ph += 2 * $pi * 4.5 / srate; ph > 2 * $pi ? ph -= 2 * $pi;
-  r_d = depmax * as * (1 + sin(ph)); r_p = wp - r_d; r_p < 0 ? r_p += bufsz;
-  r_i0 = floor(r_p); r_f = r_p - r_i0; r_i1 = r_i0 + 1; r_i1 >= bufsz ? r_i1 = 0;
-  x0 = buf0[r_i0] * (1 - r_f) + buf0[r_i1] * r_f; x1 = buf1[r_i0] * (1 - r_f) + buf1[r_i1] * r_f;
-  wp += 1; wp >= bufsz ? wp = 0;
-  r_m = (x0 + x1) / 2; r_s = (x0 - x1) / 2 * wid; x0 = r_m + r_s; x1 = r_m - r_s;
-  slider12 > 20 ? ( x0 = r2L.bq(r1L.bq(x0)); x1 = r2R.bq(r1R.bq(x1)); );
-  slider13 < 20000 ? ( x0 = t2L.bq(t1L.bq(x0)); x1 = t2R.bq(t1R.bq(x1)); );
-  slider14 > 0 ? ( x0 = nzL.bq(x0); x1 = nzR.bq(x1); );
-  vL = x0 * drive; vR = x1 * drive;
-) : md == 0 ? (
-  // ---- armonicos del sub (claude_sub_sat): lo de abajo del corte, con empuje
-  vL = gin * lpL.bq1(spl0); vR = gin * lpR.bq1(spl1); post = 1 / gin;
+// ---- bandas
+nb == 1 ? ( XBL[0] = spl0; XBR[0] = spl1; ) :
+nb == 2 ? (
+  lr4m(spl0, XC, XSL); XBL[0] = xlo; XBL[1] = xhi;
+  lr4m(spl1, XC, XSR); XBR[0] = xlo; XBR[1] = xhi;
+) : nb == 3 ? (
+  lr4m(spl0, XC, XSL); a_lo = xlo; lr4m(xhi, XC + 3, XSL + 6); XBL[1] = xlo; XBL[2] = xhi; XBL[0] = apm(a_lo, XC + 3, XSL + 12);
+  lr4m(spl1, XC, XSR); a_lo = xlo; lr4m(xhi, XC + 3, XSR + 6); XBR[1] = xlo; XBR[2] = xhi; XBR[0] = apm(a_lo, XC + 3, XSR + 12);
 ) : (
-  vL = gin * spl0; vR = gin * spl1; post = 1 / gin;
+  lr4m(spl0, XC + 3, XSL); a_lo = xlo; a_hi = xhi;
+  lr4m(apm(a_lo, XC + 6, XSL + 12), XC, XSL + 6); XBL[0] = xlo; XBL[1] = xhi;
+  lr4m(apm(a_hi, XC, XSL + 14), XC + 6, XSL + 16); XBL[2] = xlo; XBL[3] = xhi;
+  lr4m(spl1, XC + 3, XSR); a_lo = xlo; a_hi = xhi;
+  lr4m(apm(a_lo, XC + 6, XSR + 12), XC, XSR + 6); XBR[0] = xlo; XBR[1] = xhi;
+  lr4m(apm(a_hi, XC, XSR + 14), XC + 6, XSR + 16); XBR[2] = xlo; XBR[3] = xhi;
 );
 
-// ---- saturacion: directa o con oversampling (la senal seca y lo que acompania se retrasan lo mismo)
-os ? (
-  os_step(vL, vR);
-  dvL[dw] = vL; dvR[dw] = vR; dxL[dw] = a_inL; dxR[dw] = a_inR; dpo[dw] = post; das[dw] = as;
-  _r = (dw - OSLAT) & 31; dw = (dw + 1) & 31;
-  xw = (xw + 1) & 31; cw = (cw + OSL) & 255;
-  wL = dvL[_r] - os_dL; wR = dvR[_r] - os_dR;
-  dryL = dxL[_r]; dryR = dxR[_r]; po = dpo[_r]; asd = das[_r];
-) : (
-  wL = shp(vL + bias) - fb; wR = shp(vR + bias) - fb;
-  dryL = a_inL; dryR = a_inR; po = post; asd = as;
+// ---- cada banda: (foco) empuje, curva (con oversampling), vuelta del foco, armonicos o mezcla, volumen
+a_r = (dw - OSLAT) & 31;
+yL = yR = dtL = dtR = 0;
+a_k = 0;
+loop(nb,
+  a_pp = BPM + a_k * BPW; a_bb = BOS + a_k * BOSW;
+  xL = XBL[a_k]; xR = XBR[a_k];
+  os ? ( a_bb[O_DXL + dw] = xL; a_bb[O_DXR + dw] = xR; dryL = a_bb[O_DXL + a_r]; dryR = a_bb[O_DXR + a_r]; ) : ( dryL = xL; dryR = xR; );
+  a_pp[P_BYP] ? ( oL = dryL; oR = dryR; ) : (
+    ty = a_pp[P_TY]; bias = a_pp[P_BIAS]; fb = a_pp[P_FB]; stg = a_pp[P_STG];
+    vL = xL; vR = xR;
+    a_pp[P_FOCO] ? ( vL = bqm(vL, a_pp + C_PRE, a_pp + Z_PREL); vR = bqm(vR, a_pp + C_PRE, a_pp + Z_PRER); );
+    vL *= a_pp[P_GIN]; vR *= a_pp[P_GIN];
+    a_k == sel ? ( a_x = max(abs(xL), abs(xR)); a_x > h_lvl ? h_lvl = a_x; );
+    os ? (
+      os_step(vL, vR, a_bb);
+      a_bb[O_DVL + dw] = vL; a_bb[O_DVR + dw] = vR;
+      sL = a_bb[O_DVL + a_r] - os_dL; sR = a_bb[O_DVR + a_r] - os_dR;
+    ) : ( sL = chain(vL); sR = chain(vR); );
+    sL *= a_pp[P_POST]; sR *= a_pp[P_POST];
+    a_pp[P_FOCO] ? ( sL = bqm(sL, a_pp + C_POST, a_pp + Z_POSTL); sR = bqm(sR, a_pp + C_POST, a_pp + Z_POSTR); );
+    a_pp[P_HARM] ? (
+      // armonicos: se les quita la fundamental y se suman a la banda original
+      sL = bqm(sL, a_pp + C_HP1, a_pp + Z_H1L); sR = bqm(sR, a_pp + C_HP1, a_pp + Z_H1R);
+      a_pp[P_HARM] == 2 ? ( sL = bqm(sL, a_pp + C_HP2, a_pp + Z_H2L); sR = bqm(sR, a_pp + C_HP2, a_pp + Z_H2R); );
+      oL = dryL + a_pp[P_HG] * sL; oR = dryR + a_pp[P_HG] * sR;
+    ) : (
+      a_pp[P_DC] ? ( sL = dcm(sL, a_pp + Z_DCL); sR = dcm(sR, a_pp + Z_DCR); );
+      oL = dryL * (1 - a_pp[P_MIX]) + sL * a_pp[P_MIX]; oR = dryR * (1 - a_pp[P_MIX]) + sR * a_pp[P_MIX];
+    );
+    oL *= a_pp[P_VOL]; oR *= a_pp[P_VOL];
+  );
+  a_x = max(abs(oL - dryL), abs(oR - dryR)); a_x > BADD[a_k] ? BADD[a_k] = a_x;
+  a_pp[P_ON] ? ( yL += oL; yR += oR; dtL += dryL; dtR += dryR; );
+  a_k += 1;
 );
-sL = wL * po; sR = wR * po;
-
-md == 0 ? (
-  // armonicos: se les quita la fundamental y se suman a la senal original
-  hL = h1L.bq1(sL); hR = h1R.bq1(sR);
-  slope ? ( hL = h2L.bq1(hL); hR = h2R.bq1(hR); );
-  yL = (dryL + mixh * hL) * gout; yR = (dryR + mixh * hR) * gout; G = gout;
-) : md == 1 ? (
-  asym ? ( sL = dc0.dcb(sL); sR = dc1.dcb(sR); );
-  yL = (dryL * (1 - wm) + sL * wm) * gout; yR = (dryR * (1 - wm) + sR * wm) * gout; G = gout;
-) : (
-  asym ? ( sL = dc0.dcb(sL); sR = dc1.dcb(sR); );
-  // lo-fi: retener cada N muestras (aliasing "crujiente", a proposito) y menos bits
-  slider19 > 1 ? ( hc += 1; hc >= slider19 ? ( hc -= slider19; ho0 = sL; ho1 = sR; ); sL = ho0; sR = ho1; );
-  slider18 > 0 ? ( _q = 2 ^ (slider18 - 1); sL = floor(sL * _q + 0.5) / _q; sR = floor(sR * _q + 0.5) / _q; );
-  // crujiente (excitador): una copia de los agudos, saturada fuerte, sumada en paralelo
-  slider20 > -79 ? ( e0 = exL.bq(sL); e1 = exR.bq(sR); sL += th_a(e0 * 16) / 16 * exg; sR += th_a(e1 * 16) / 16 * exg; );
-  // estatica (ruido filtrado por la misma banda)
-  stat_on ? ( _n = rand(2) - 1; slider12 > 20 ? _n = nh.bq(_n); slider13 < 20000 ? _n = nlp.bq(_n); _n *= asd * stat_a; ) : _n = 0;
-  G = 10 ^ (slider10 * asd / 20);
-  yL = (dryL * (1 - asd) + (sL + _n) * asd) * G; yR = (dryR * (1 - asd) + (sR + _n) * asd) * G;
-);
-dlt ? ( spl0 = yL - dryL * G; spl1 = yR - dryR * G; ) : ( spl0 = yL; spl1 = yR; );
+os ? ( dw = (dw + 1) & 31; xw = (xw + 1) & 31; cw = (cw + OSL) & 255; );
+yL *= gout; yR *= gout; dryL = dtL * gout; dryR = dtR * gout;
+dlt ? ( spl0 = yL - dryL; spl1 = yR - dryR; ) : ( spl0 = yL; spl1 = yR; );
 
 // ---- medidores
-_dL = yL - dryL * G; _dR = yR - dryR * G;
-e_add += ke * ((_dL * _dL + _dR * _dR) - e_add); e_dry += ke * ((dryL * dryL + dryR * dryR) * G * G - e_dry);
+_dL = yL - dryL; _dR = yR - dryR;
+e_add += ke * ((_dL * _dL + _dR * _dR) - e_add); e_dry += ke * ((dryL * dryL + dryR * dryR) - e_dry);
 a_x = max(abs(a_inL), abs(a_inR)); a_x > m_in ? m_in = a_x;
 a_x = max(abs(spl0), abs(spl1)); a_x > m_out ? m_out = a_x;
 a_x = max(abs(_dL), abs(_dR)); a_x > m_add ? m_add = a_x; a_x > h_add ? h_add = a_x;
 a_x = max(abs(dryL), abs(dryR)); a_x > h_in ? h_in = a_x;
 a_x = max(abs(yL), abs(yR)); a_x > h_out ? h_out = a_x;
-a_x = max(abs(vL), abs(vR)) / (md == 2 ? drive : gin); a_x > h_lvl ? h_lvl = a_x;
 (a_hc -= 1) <= 0 ? (
   a_hc = hslot;
   histIn[hw] = a2db_s(h_in); histOut[hw] = a2db_s(h_out); histAdd[hw] = a2db_s(h_add);
@@ -368,7 +447,7 @@ a_x = max(abs(vL), abs(vR)) / (md == 2 ? drive : gin); a_x > h_lvl ? h_lvl = a_x
   h_in = h_out = h_add = h_lvl = 0;
 );
 
-@gfx 1000 640
+@gfx 1000 680
 // ======================================================================= interfaz
 SC = gfx_ext_retina > 1 ? gfx_ext_retina : 1;
 WW = gfx_w; WH = gfx_h;
@@ -381,14 +460,17 @@ function fnt(i) (
   i == 6 ? gfx_setfont(6, "Helvetica Neue", 15 * SC, 'b') :
            gfx_setfont(5, "Helvetica Neue", 12 * SC, 'b');
 );
-// color de acento por modo: violeta (sub), naranja (todo), ambar (radio)
-function mode_rgb(m, a) (
-  m == 0 ? gfx_set(0.72, 0.58, 1.00, a) : m == 1 ? gfx_set(1.00, 0.60, 0.32, a) : gfx_set(0.95, 0.80, 0.38, a);
+// color de cada banda: violeta (graves), naranja, ambar, turquesa (agudos)
+function band_rgb(b, a) (
+  b == 0 ? gfx_set(0.72, 0.58, 1.00, a) : b == 1 ? gfx_set(1.00, 0.60, 0.32, a) :
+  b == 2 ? gfx_set(0.95, 0.80, 0.38, a) : gfx_set(0.40, 0.85, 0.80, a);
 );
-function acc(a) ( mode_rgb(slider1, a); );
-function mode_name(m) ( m == 0 ? "Armonicos del sub" : m == 1 ? "Saturar todo" : "Radio vieja"; );
-function type_name(t) ( t == 0 ? "Suave" : t == 1 ? "Cinta" : t == 2 ? "Valvula" : "Duro"; );
+function acc(a) ( band_rgb(usel, a); );
+function type_name(t) (
+  t == 0 ? "Suave" : t == 1 ? "Cinta" : t == 2 ? "Valvula" : t == 3 ? "Duro" : t == 4 ? "Overdrive" : t == 5 ? "Fuzz" : "Foldback";
+);
 function os_name(o) ( o == 0 ? "Sin oversampling" : o == 1 ? "Oversampling 4x" : "Oversampling 8x"; );
+function harm_name(h) ( h == 0 ? "Armonicos: no" : h == 1 ? "Solo armonicos 12 dB" : "Solo armonicos 24 dB"; );
 
 function hit_add(x, y, w, h, id) local(p)
 ( hit_n < 200 ? ( p = hitmem + hit_n * 5; p[0] = x; p[1] = y; p[2] = w; p[3] = h; p[4] = id; hit_n += 1; ); );
@@ -458,30 +540,28 @@ function knob(id, cx, cy, r, lw, label, str, n, bip) local(a0, a1, av, i, rr)
 );
 
 // ---------------------------------------------------------- controles: id = numero de slider -> minimo, maximo, log, defecto, paso
-function ctl_info(id)
+function bfield(id) ( (id - 11) % 13; );
+function ctl_info(id) local(k)
 (
   ci_l = 0;
-  id == 3 ? ( ci_a = 0; ci_b = 24; ci_d = 6; ci_p = 0.1; ) :
-  id == 4 ? ( ci_a = 0; ci_b = 1; ci_d = 0.4; ci_p = 0.01; ) :
-  id == 5 ? ( ci_a = 40; ci_b = 400; ci_l = 1; ci_d = 150; ci_p = 1; ) :
-  id == 6 ? ( ci_a = 30; ci_b = 300; ci_l = 1; ci_d = 90; ci_p = 1; ) :
-  id == 8 ? ( ci_a = -24; ci_b = 12; ci_d = 0; ci_p = 0.1; ) :
-  id == 9 ? ( ci_a = 0; ci_b = 100; ci_d = 100; ci_p = 1; ) :
-  id == 10 ? ( ci_a = -12; ci_b = 12; ci_d = 0; ci_p = 0.1; ) :
-  id == 11 ? ( ci_a = 0; ci_b = 100; ci_d = 100; ci_p = 1; ) :
-  id == 12 ? ( ci_a = 20; ci_b = 1500; ci_l = 1; ci_d = 450; ci_p = 1; ) :
-  id == 13 ? ( ci_a = 1500; ci_b = 20000; ci_l = 1; ci_d = 3200; ci_p = 1; ) :
-  id == 14 ? ( ci_a = 0; ci_b = 12; ci_d = 4; ci_p = 0.1; ) :
-  id == 15 ? ( ci_a = -80; ci_b = -20; ci_d = -40; ci_p = 0.5; ) :
-  id == 16 ? ( ci_a = 0; ci_b = 40; ci_d = 12; ci_p = 0.5; ) :
-  id == 17 ? ( ci_a = 0; ci_b = 100; ci_d = 30; ci_p = 1; ) :
-  id == 18 ? ( ci_a = 0; ci_b = 16; ci_d = 0; ci_p = 0.5; ) :
-  id == 19 ? ( ci_a = 1; ci_b = 8; ci_d = 1; ci_p = 0.01; ) :
-  id == 20 ? ( ci_a = -80; ci_b = -6; ci_d = -80; ci_p = 0.5; ) :
-  id == 21 ? ( ci_a = 1000; ci_b = 8000; ci_l = 1; ci_d = 3000; ci_p = 1; ) :
-  ( ci_a = 0; ci_b = 1; ci_d = 0; ci_p = 1; );
+  id == 7 ? ( ci_a = -24; ci_b = 12; ci_d = 0; ci_p = 0.1; ) :
+  id >= 2 && id <= 4 ? ( ci_a = 40; ci_b = 16000; ci_l = 1; ci_d = id == 2 ? 150 : id == 3 ? 1500 : 6000; ci_p = 1; ) :
+  id >= 11 && id <= 62 ? (
+    k = bfield(id);
+    k == 0 ? ( ci_a = 0; ci_b = 48; ci_d = 6; ci_p = 0.1; ) :
+    k == 2 ? ( ci_a = 0; ci_b = 1; ci_d = 0; ci_p = 0.01; ) :
+    k == 3 ? ( ci_a = 1; ci_b = 3; ci_d = 1; ci_p = 1; ) :
+    k == 4 ? ( ci_a = 200; ci_b = 8000; ci_l = 1; ci_d = 1000; ci_p = 1; ) :
+    k == 5 ? ( ci_a = -12; ci_b = 12; ci_d = 0; ci_p = 0.1; ) :
+    k == 6 ? ( ci_a = 0; ci_b = 100; ci_d = 100; ci_p = 1; ) :
+    k == 7 ? ( ci_a = -24; ci_b = 12; ci_d = 0; ci_p = 0.1; ) :
+    k == 9 ? ( ci_a = 20; ci_b = 2000; ci_l = 1; ci_d = 90; ci_p = 1; ) :
+    k == 10 ? ( ci_a = -24; ci_b = 12; ci_d = 0; ci_p = 0.1; ) :
+    ( ci_a = 0; ci_b = 1; ci_d = 0; ci_p = 1; );
+  ) : ( ci_a = 0; ci_b = 1; ci_d = 0; ci_p = 1; );
 );
-function is_knob(id) ( id >= 3 && id <= 21 && id != 7; );
+function is_knob(id) local(k)
+( id == 7 || (id >= 11 && id <= 62 && ( k = bfield(id); k == 0 || k == 2 || k == 3 || k == 4 || k == 5 || k == 6 || k == 7 || k == 9 || k == 10; )); );
 function ctl_get(id) local(v)
 ( ctl_info(id); v = slider(id); ci_l ? nlog(v, ci_a, ci_b) : nlin(v, ci_a, ci_b); );
 function ctl_setv(id, v)
@@ -493,85 +573,84 @@ function ctl_setv(id, v)
 function ctl_set(id, n) ( ctl_info(id); n = clamp(n, 0, 1); ctl_setv(id, ci_l ? dlog(n, ci_a, ci_b) : dlin(n, ci_a, ci_b)); );
 function ctl_default(id) ( ctl_info(id); ctl_setv(id, ci_d); );
 
-// perillas de cada modo
-function knob_list(m)
+// perillas de la banda en pantalla
+function knob_list(b) local(h)
 (
-  m == 0 ? ( kn = 6; kl[0] = 3; kl[1] = 4; kl[2] = 5; kl[3] = 6; kl[4] = 8; kl[5] = 10; ) :
-  m == 1 ? ( kn = 4; kl[0] = 3; kl[1] = 4; kl[2] = 9; kl[3] = 10; ) :
-  ( kn = 14; kl[0] = 11; kl[1] = 3; kl[2] = 4; kl[3] = 12; kl[4] = 13; kl[5] = 14; kl[6] = 15; kl[7] = 16; kl[8] = 17;
-    kl[9] = 18; kl[10] = 19; kl[11] = 20; kl[12] = 21; kl[13] = 10; );
+  h = slider(bsl(b, 8)) > 0;
+  kn = 0;
+  kl[kn] = bsl(b, 0); kn += 1; kl[kn] = bsl(b, 2); kn += 1; kl[kn] = bsl(b, 3); kn += 1;
+  kl[kn] = bsl(b, 4); kn += 1; kl[kn] = bsl(b, 5); kn += 1;
+  h ? ( kl[kn] = bsl(b, 9); kn += 1; kl[kn] = bsl(b, 10); kn += 1; ) : ( kl[kn] = bsl(b, 6); kn += 1; );
+  kl[kn] = bsl(b, 7); kn += 1; kl[kn] = 7; kn += 1;
 );
-function knob_label(id)
+function knob_label(id) local(k)
 (
-  id == 3 ? "Empuje" : id == 4 ? "Asimetria" : id == 5 ? "Corte" : id == 6 ? "Pasa-altos" : id == 8 ? "Armonicos" :
-  id == 9 ? "Mezcla" : id == 10 ? "Salida" : id == 11 ? "Cantidad" : id == 12 ? "Graves" : id == 13 ? "Agudos" :
-  id == 14 ? "Nasal" : id == 15 ? "Estatica" : id == 16 ? "Vaiven" : id == 17 ? "Ancho" : id == 18 ? "Bits" :
-  id == 19 ? "Muestreo" : id == 20 ? "Crujiente" : id == 21 ? "Cruj. desde" : "";
+  id == 7 ? "Salida" : (
+    k = bfield(id);
+    k == 0 ? "Empuje" : k == 2 ? "Asimetria" : k == 3 ? "Etapas" : k == 4 ? "Foco" : k == 5 ? "Foco (dB)" :
+    k == 6 ? "Mezcla" : k == 7 ? "Volumen" : k == 9 ? "Pasa-altos" : k == 10 ? "Armonicos" : "";
+  );
 );
-function knob_value(id)
+function knob_value(id) local(k v)
 (
-  id == 3 ? sprintf(#kv, "%+.1f dB", slider3) :
-  id == 4 ? sprintf(#kv, "%.2f", slider4) :
-  id == 5 ? fmt_hz(#kv, slider5) : id == 6 ? fmt_hz(#kv, slider6) :
-  id == 8 ? sprintf(#kv, "%+.1f dB", slider8) :
-  id == 9 ? sprintf(#kv, "%d %%", slider9) :
-  id == 10 ? sprintf(#kv, "%+.1f dB", slider10) :
-  id == 11 ? sprintf(#kv, "%d %%", slider11) :
-  id == 12 ? ( slider12 <= 20 ? strcpy(#kv, "Sin corte") : fmt_hz(#kv, slider12) ) :
-  id == 13 ? ( slider13 >= 20000 ? strcpy(#kv, "Sin corte") : fmt_hz(#kv, slider13) ) :
-  id == 14 ? sprintf(#kv, "%+.1f dB", slider14) :
-  id == 15 ? ( slider15 <= -79.9 ? strcpy(#kv, "Apagada") : sprintf(#kv, "%.1f dB", slider15) ) :
-  id == 16 ? sprintf(#kv, "%.1f ct", slider16) :
-  id == 17 ? sprintf(#kv, "%d %%", slider17) :
-  id == 18 ? ( slider18 <= 0 ? strcpy(#kv, "Apagado") : sprintf(#kv, "%.1f bits", slider18) ) :
-  id == 19 ? ( slider19 <= 1 ? strcpy(#kv, "Apagado") : sprintf(#kv, "/ %.2f", slider19) ) :
-  id == 20 ? ( slider20 <= -79 ? strcpy(#kv, "Apagado") : sprintf(#kv, "%.1f dB", slider20) ) :
-  id == 21 ? fmt_hz(#kv, slider21) : strcpy(#kv, "");
+  v = slider(id);
+  id == 7 ? sprintf(#kv, "%+.1f dB", v) : (
+    k = bfield(id);
+    k == 0 ? sprintf(#kv, "%+.1f dB", v) :
+    k == 2 ? sprintf(#kv, "%.2f", v) :
+    k == 3 ? sprintf(#kv, "%d", v) :
+    k == 4 ? fmt_hz(#kv, v) :
+    k == 5 ? ( v == 0 ? strcpy(#kv, "Apagado") : sprintf(#kv, "%+.1f dB", v) ) :
+    k == 6 ? sprintf(#kv, "%d %%", v) :
+    k == 9 ? fmt_hz(#kv, v) :
+    sprintf(#kv, "%+.1f dB", v);
+  );
   #kv;
 );
+function knob_bip(id) local(k) ( id == 7 || ( k = bfield(id); k == 5 || k == 7 || k == 10; ); );
 
 // ---------------------------------------------------------- ayudas
-function mode_desc(m, line)
-(
-  m == 0 ? ( line == 0 ? "Satura solo lo de abajo del corte y suma los armonicos" : "sin la fundamental: el 808 se oye en parlantes chicos." ) :
-  m == 1 ? ( line == 0 ? "Satura toda la senal con la curva elegida. La mezcla" : "deja parte seca (saturacion en paralelo)." ) :
-           ( line == 0 ? "Banda angosta, nasal, saturacion, estatica y vaiven;" : "bits y muestreo para lo-fi. Automatiza la Cantidad." );
-);
 function type_desc(t)
 (
-  t == 0 ? "Suave (tanh): la de claude_sub_sat y claude_radio. Armonicos impares; la Asimetria agrega pares." :
+  t == 0 ? "Suave (tanh): armonicos impares, redondea los picos. La Asimetria agrega pares." :
   t == 1 ? "Cinta: comprime antes y redondea mas suave que la tanh. Calida, poco agresiva." :
   t == 2 ? "Valvula: asimetrica de por si: armonicos pares (2o) desde poco empuje, como un pre de valvulas." :
-           "Duro: recorte casi duro (sin esquina, para que el oversampling lo deje limpio). El mas agresivo."
+  t == 3 ? "Duro: recorte casi duro (sin esquina, para que el oversampling lo deje limpio)." :
+  t == 4 ? "Overdrive: recorte asimetrico de pedal (abajo recorta antes). Con Foco en medios suena a pedal de guitarra." :
+  t == 5 ? "Fuzz: recorte casi cuadrado mas rectificado (octava arriba). Lo mas sucio; prueba 2 o 3 etapas." :
+           "Foldback: la onda se dobla sobre si misma: armonicos raros, metalicos (808 rage). Con mucho empuje, aliasing a proposito."
 );
-function hint_for(id)
+function hint_for(id) local(k)
 (
-  id == 3 ? strcpy(#hint, "Empuje: cuanto entra a la curva. El nivel bajo queda igual; los picos se redondean. En Sub: caracter (volumen con Armonicos). Arrastra en la grafica.") :
-  id == 4 ? strcpy(#hint, "Asimetria: corre la curva para que sature distinto arriba y abajo: agrega armonicos pares (2o, 4o), como un bajo.") :
-  id == 5 ? strcpy(#hint, "Corte: lo que esta por debajo (el sub del 808 o del kick) es lo que se satura.") :
-  id == 6 ? strcpy(#hint, "Pasa-altos: le quita la fundamental a los armonicos antes de sumarlos. Ponlo arriba de la nota del 808.") :
-  id == 7 ? strcpy(#hint, "Pendiente del pasa-altos: 24 dB/oct deja la fundamental casi intacta; 12 dB/oct es la de claude_sub_sat.") :
-  id == 8 ? strcpy(#hint, "Armonicos: volumen de los armonicos que se suman a la senal original.") :
-  id == 9 ? strcpy(#hint, "Mezcla: cuanto de la senal saturada (100 % = toda; 30-60 % = saturacion en paralelo).") :
-  id == 10 ? strcpy(#hint, "Salida: volumen final (en Radio vieja crece junto con la Cantidad).") :
-  id == 11 ? strcpy(#hint, "Cantidad: 0 = senal original, 100 = radio completa. Automatizala para que la cancion se aleje de a poco.") :
-  (id == 12 || id == 13) ? strcpy(#hint, "Graves / agudos: la banda de la radio (4o orden). Al minimo / maximo, sin corte (para lo-fi).") :
-  id == 14 ? strcpy(#hint, "Nasal: realce en 1.6 kHz, el tono de parlante chico.") :
-  id == 15 ? strcpy(#hint, "Estatica: ruido filtrado por la misma banda. Al minimo, apagada.") :
-  id == 16 ? strcpy(#hint, "Vaiven: la afinacion oscila a 4.5 Hz (cinta o disco gastado).") :
-  id == 17 ? strcpy(#hint, "Ancho: 100 % = estereo original; 0 % = mono como una radio.") :
-  id == 18 ? strcpy(#hint, "Bits: menos bits = mas ruido de cuantizacion (12 = sampler viejo, 8 = muy sucio). 0 = apagado.") :
-  id == 19 ? strcpy(#hint, "Muestreo: retiene cada N muestras: baja la frecuencia de muestreo con aliasing a proposito (lo-fi).") :
-  (id == 20 || id == 21) ? strcpy(#hint, "Crujiente: copia de los agudos (desde la frecuencia) saturada fuerte y sumada: brillo con grano.") :
+  id >= 11 && id <= 62 ? (
+    k = bfield(id);
+    k == 0 ? strcpy(#hint, "Empuje: cuanto entra a la curva (hasta +48 dB). El nivel bajo queda igual; con Compensar volumen la salida no se cae. Arrastra en la grafica.") :
+    k == 2 ? strcpy(#hint, "Asimetria: corre la curva para que sature distinto arriba y abajo: agrega armonicos pares (2o, 4o).") :
+    k == 3 ? strcpy(#hint, "Etapas: pasa la senal 1 a 3 veces por la curva, como pedales en cadena. Mas etapas = mas sucio y comprimido.") :
+    k == 4 ? strcpy(#hint, "Foco: realza esta frecuencia antes de saturar y la devuelve despues: ahi rompe primero, sin cambiar el tono limpio.") :
+    k == 5 ? strcpy(#hint, "Foco (dB): cuanto se realza antes de saturar (negativo = esa zona satura menos). 0 = apagado.") :
+    k == 6 ? strcpy(#hint, "Mezcla: cuanto de la banda saturada (100 % = toda; 30-60 % = saturacion en paralelo).") :
+    k == 7 ? strcpy(#hint, "Volumen: nivel final de esta banda.") :
+    k == 9 ? strcpy(#hint, "Pasa-altos: le quita la fundamental a los armonicos antes de sumarlos. Ponlo arriba de la nota del 808.") :
+    k == 10 ? strcpy(#hint, "Armonicos: volumen de los armonicos que se suman a la banda original.") :
+    strcpy(#hint, "");
+  ) :
+  id == 7 ? strcpy(#hint, "Salida: volumen final de todo el plugin.") :
   id == 25 ? strcpy(#hint, "Oversampling: satura a 4x u 8x para que los armonicos altos no vuelvan como ruido (aliasing). Latencia 24 muestras.") :
   id == 26 ? strcpy(#hint, "Escuchar cambios: suena SOLO lo que el plugin agrega (los armonicos, o la diferencia con la original).") :
-  id == 30 ? strcpy(#hint, "Presets: 808, bajos, master, voz, bateria, radio y lo-fi (incluidos los de Nube baja). Para guardar los tuyos usa el + de REAPER.") :
-  (id >= 40 && id <= 42) ? ( strcpy(#hint, mode_name(id - 40)); strcat(#hint, ": "); strcat(#hint, mode_desc(id - 40, 0)); strcat(#hint, " "); strcat(#hint, mode_desc(id - 40, 1)); ) :
-  (id >= 50 && id <= 53) ? strcpy(#hint, type_desc(id - 50)) :
-  id == 100 ? strcpy(#hint, "Grafica: gris = entrada, color = salida, rojo = lo que se agrega. Arrastra arriba/abajo = empuje | clic der. = presets") :
-  id == 102 ? strcpy(#hint, "Curva: entrada contra salida de la saturacion (con empuje y asimetria); el punto es el nivel de ahora.") :
+  id == 27 ? strcpy(#hint, "Compensar volumen: al subir el Empuje la salida queda mas o menos igual de fuerte (medido con un seno de -18 dBFS).") :
+  id == 30 ? strcpy(#hint, "Presets: 808, bajos, master, voz, bateria, multibanda y overdrive. Para guardar los tuyos usa el + de REAPER.") :
+  (id >= 50 && id <= 56) ? strcpy(#hint, type_desc(id - 50)) :
+  (id >= 60 && id <= 63) ? strcpy(#hint, "Banda: clic para verla y ajustarla. Cada banda satura por separado; sin saturar, la suma es la senal original.") :
+  (id >= 70 && id <= 72) ? strcpy(#hint, "Cruce: arrastra para mover el corte entre bandas (Linkwitz-Riley 24 dB/oct). Doble clic = valor por defecto.") :
+  (id >= 80 && id <= 83) ? strcpy(#hint, "Bandas: 1 = toda la senal junta; 2 a 4 = cada zona con su propia saturacion.") :
+  id == 90 ? strcpy(#hint, "Solo: escuchar solo esta banda (se pueden dejar varias en solo).") :
+  id == 91 ? strcpy(#hint, "Bypass: esta banda pasa intacta.") :
+  id == 92 ? strcpy(#hint, "Solo armonicos: suma a la banda solo lo que la saturacion agrega, sin la fundamental (el 808 se oye en el celular).") :
+  id == 100 ? strcpy(#hint, "Grafica: gris = entrada, color = salida, rojo = lo que se agrega. Arrastra arriba/abajo = empuje de la banda | clic der. = presets") :
+  id == 102 ? strcpy(#hint, "Curva: entrada contra salida de la banda en pantalla (empuje, asimetria y etapas); el punto es el nivel de ahora.") :
   id == 103 ? strcpy(#hint, "Medidores: entrada, lo que se agrega y salida, con el maximo arriba. Clic = reiniciar maximos.") :
-  strcpy(#hint, "Nube Satura: elige el modo y el tipo, y sube el Empuje. Pasa el mouse sobre cada control para ver que hace.");
+  strcpy(#hint, "Nube Satura: elige las bandas, el tipo de cada una y sube el Empuje. Pasa el mouse sobre cada control para ver que hace.");
 );
 function menu_presets() local(r, i)
 (
@@ -581,21 +660,30 @@ function menu_presets() local(r, i)
   r = gfx_showmenu(#m);
   r >= 2 ? load_preset(r - 1);
 );
+// cruces en orden (la interfaz los mantiene ordenados; el audio los ordena igual)
+function ucross(i) ( slider(2 + i); );
+function move_cross(i, f) local(lo hi)
+(
+  lo = i > 0 ? ucross(i - 1) * 1.2 : 40; hi = i < unb - 2 ? ucross(i + 1) / 1.2 : 16000;
+  ctl_setv(2 + i, clamp(f, lo, hi));
+);
 
 // ======================================================================= layout
-TOPH = 44 * SC; PANH = 150 * SC; FOOTH = 26 * SC;
+TOPH = 44 * SC; PANH = 196 * SC; FOOTH = 26 * SC;
 dy = TOPH + 10 * SC;
-dh = WH - TOPH - PANH - FOOTH - 20 * SC; dh < 140 * SC ? dh = 140 * SC;
+dh = WH - TOPH - PANH - FOOTH - 20 * SC; dh < 200 * SC ? dh = 200 * SC;
 LW = min(dh, 230 * SC); lx0 = WW - 14 * SC - LW;      // curva de transferencia (cuadrada)
 MW = 96 * SC; mx0 = lx0 - 12 * SC - MW;             // medidores
-hx = 40 * SC; hgw = mx0 - 14 * SC - hx; hy = dy; hh = dh;
+hx = 40 * SC; hgw = mx0 - 14 * SC - hx;
+fmh = min(110 * SC, dh * 0.4); fy = dy;              // mapa de bandas (frecuencia)
+hy = dy + fmh + 8 * SC; hh = dh - fmh - 8 * SC;      // historial
 py = dy + dh + 10 * SC;
 HTOP = 6; HBOT = -60;
 function h2y(d) ( hy + hh * clamp((HTOP - d) / (HTOP - HBOT), 0, 1) );
-knob_list(slider1);
-_kr = kn > 8 ? 22 * SC : 26 * SC;
-_ks = min(88 * SC, (WW - 28 * SC) / kn);
-_kx0 = 14 * SC + _ks * 0.5;
+function f2x(f) ( hx + hgw * clamp(log(f / 20) / log(1000), 0, 1) );
+function x2f(x) ( 20 * 1000 ^ clamp((x - hx) / hgw, 0, 1) );
+unb = clamp(floor(slider1 + 0.5), 1, 4);
+usel = clamp(floor(slider10 + 0.5), 0, unb - 1);
 
 // ======================================================================= mouse
 mx = mouse_x; my = mouse_y;
@@ -609,30 +697,43 @@ lb && !last_lb ? (
   is_knob(hover_id) ? (
     dbl ? ctl_default(hover_id) : ( drag = 1; drag_id = hover_id; drag_my = my; drag_n = ctl_get(hover_id); );
   ) : hover_id == 100 ? (
-    dbl ? ctl_default(3) : ( drag = 1; drag_id = 100; drag_my = my; drag_v = slider3; );
+    dbl ? ctl_default(bsl(usel, 0)) : ( drag = 1; drag_id = 100; drag_my = my; drag_v = slider(bsl(usel, 0)); );
+  ) : (hover_id >= 70 && hover_id <= 72) ? (
+    dbl ? ( move_cross(hover_id - 70, hover_id == 70 ? 150 : hover_id == 71 ? 1500 : 6000); ) : ( drag = 1; drag_id = hover_id; );
   ) : hover_id == 103 ? ( m_in = m_out = m_add = 0; pk_in = pk_out = pk_add = 0; )
-    : hover_id == 7 ? ( sset(7, !slider7); upd = 1; )
-    : hover_id == 25 ? ( sset(22, (slider22 + 1) % 3); upd = 1; )
-    : hover_id == 26 ? ( sset(23, !slider23); upd = 1; )
+    : hover_id == 25 ? ( sset(5, (slider5 + 1) % 3); upd = 1; )
+    : hover_id == 26 ? ( sset(6, !slider6); upd = 1; )
+    : hover_id == 27 ? ( sset(8, !slider8); upd = 1; )
     : hover_id == 30 ? menu_presets()
-    : (hover_id >= 40 && hover_id <= 42) ? ( sset(1, hover_id - 40); upd = 1; )
-    : (hover_id >= 50 && hover_id <= 53) ? ( sset(2, hover_id - 50); upd = 1; );
+    : (hover_id >= 50 && hover_id <= 56) ? ( sset(bsl(usel, 1), hover_id - 50); upd = 1; )
+    : (hover_id >= 60 && hover_id <= 63) ? ( sset(10, hover_id - 60); upd = 1; )
+    : (hover_id >= 80 && hover_id <= 83) ? ( sset(1, hover_id - 79); upd = 1; )
+    : hover_id == 90 ? ( sset(bsl(usel, 11), !slider(bsl(usel, 11))); upd = 1; )
+    : hover_id == 91 ? ( sset(bsl(usel, 12), !slider(bsl(usel, 12))); upd = 1; )
+    : hover_id == 92 ? ( sset(bsl(usel, 8), (slider(bsl(usel, 8)) + 1) % 3); upd = 1; );
 );
 lb && drag ? (
   _k = shift ? 0.1 : 1;
   is_knob(drag_id) ? ctl_set(drag_id, drag_n + (drag_my - my) / (220 * SC) * _k) :
-  drag_id == 100 ? ctl_setv(3, drag_v + (drag_my - my) / hh * 24 * _k);
+  drag_id == 100 ? ctl_setv(bsl(usel, 0), drag_v + (drag_my - my) / hh * 48 * _k) :
+  (drag_id >= 70 && drag_id <= 72) ? move_cross(drag_id - 70, x2f(mx));
 );
 !lb ? drag = 0;
 rb && !last_rb ? ( hover_id == 100 ? menu_presets(); );
 mouse_wheel != 0 ? (
   _w = mouse_wheel / 120;
   is_knob(hover_id) ? ctl_set(hover_id, ctl_get(hover_id) + _w * (shift ? 0.002 : 0.012)) :
-  hover_id == 100 ? ctl_setv(3, slider3 + _w * (shift ? 0.1 : 0.5));
+  hover_id == 100 ? ctl_setv(bsl(usel, 0), slider(bsl(usel, 0)) + _w * (shift ? 0.1 : 0.5));
   mouse_wheel = 0;
 );
 last_lb = lb; last_rb = rb;
-knob_list(slider1);
+unb = clamp(floor(slider1 + 0.5), 1, 4);
+usel = clamp(floor(slider10 + 0.5), 0, unb - 1);
+knob_list(usel);
+_kr = 22 * SC;
+_ks = min(86 * SC, (WW - 28 * SC) / kn);
+_kx0 = 14 * SC + _ks * 0.5;
+uty = slider(bsl(usel, 1)); ubyp = slider(bsl(usel, 12));
 
 // ======================================================================= dibujo
 hit_n = 0;
@@ -645,15 +746,59 @@ gfx_measurestr("NUBE ", _tw, _th);
 gfx_set(0.93, 0.94, 0.97, 1); text_l("SATURA", 14 * SC + _tw, 0, TOPH);
 _x = 150 * SC; _y = 9 * SC; _h = 26 * SC;
 dropdown(30, _x, _y, 116 * SC, _h, "Presets"); _x += 124 * SC;
-button(25, _x, _y, 140 * SC, _h, os_name(slider22), slider22 > 0); _x += 146 * SC;
-button(26, _x, _y, 140 * SC, _h, "Escuchar cambios", slider23); _x += 146 * SC;
+button(25, _x, _y, 140 * SC, _h, os_name(slider5), slider5 > 0); _x += 146 * SC;
+button(26, _x, _y, 140 * SC, _h, "Escuchar cambios", slider6); _x += 146 * SC;
+button(27, _x, _y, 150 * SC, _h, "Compensar volumen", slider8); _x += 156 * SC;
 _x + 200 * SC < WW ? (
   _ra = e_dry > 0.0000000001 ? 10 * log10(e_add / e_dry + 0.0000000001) : -100;
   rdg = _ra > rdg ? _ra : rdg + (_ra - rdg) * 0.1;
-  fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_r(slider1 == 0 ? "ARMONICOS" : "CAMBIO", WW - 230 * SC, _y, 110 * SC, _h);
+  fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_r("CAMBIO", WW - 230 * SC, _y, 110 * SC, _h);
   fnt(6); gfx_set(1.0, 0.50, 0.44, 1);
   rdg > -99 ? sprintf(#s, "%.1f dB", rdg) : strcpy(#s, "-inf");
   text_r(#s, WW - 114 * SC, _y, 100 * SC, _h);
+);
+
+// ---- mapa de bandas: frecuencia de 20 Hz a 20 kHz, una zona por banda, cruces arrastrables
+gfx_set(0.095, 0.105, 0.135, 1); gfx_rect(hx, fy, hgw, fmh, 1);
+fnt(2);
+_i = 0;
+loop(9,
+  _f = _i == 0 ? 50 : _i == 1 ? 100 : _i == 2 ? 200 : _i == 3 ? 500 : _i == 4 ? 1000 : _i == 5 ? 2000 : _i == 6 ? 5000 : _i == 7 ? 10000 : 20000;
+  _xx = f2x(_f); gfx_set(1, 1, 1, 0.05); gfx_line(_xx, fy, _xx, fy + fmh - 1);
+  gfx_set(0.45, 0.48, 0.55, 1);
+  _i < 8 ? ( _f < 1000 ? sprintf(#s, "%d", _f) : sprintf(#s, "%dk", _f / 1000); text_c(#s, _xx - 20 * SC, fy + fmh - 15 * SC, 40 * SC, 14 * SC); );
+  _i += 1;
+);
+_b = 0;
+loop(unb,
+  _xa = _b == 0 ? hx : f2x(ucross(_b - 1)); _xb = _b == unb - 1 ? hx + hgw : f2x(ucross(_b));
+  _byp = slider(bsl(_b, 12)); _solo = slider(bsl(_b, 11));
+  _byp ? gfx_set(0.5, 0.5, 0.55, 0.08) : band_rgb(_b, _b == usel ? 0.26 : 0.12);
+  gfx_rect(_xa, fy, _xb - _xa, fmh, 1);
+  _b == usel ? ( band_rgb(_b, 1); gfx_rect(_xa, fy, _xb - _xa, 3 * SC, 1); );
+  // lo que agrega la banda (maximo reciente), como barra desde abajo
+  _ad = a2db(BADD[_b]); BADD[_b] *= 0.85;
+  _ad > -60 ? ( band_rgb(_b, 0.55); _hb = (fmh - 22 * SC) * clamp((_ad + 60) / 60, 0, 1);
+    gfx_rect(_xa + 4 * SC, fy + fmh - 18 * SC - _hb, max(_xb - _xa - 8 * SC, 2 * SC), _hb, 1); );
+  _xb - _xa > 60 * SC ? (
+    fnt(4); _b == usel ? band_rgb(_b, 1) : gfx_set(0.80, 0.82, 0.88, 1);
+    _byp ? sprintf(#s, "%d  BYPASS", _b + 1) :
+      slider(bsl(_b, 8)) ? sprintf(#s, "%d  %s +%.0f  ARMONICOS", _b + 1, type_name(slider(bsl(_b, 1))), slider(bsl(_b, 0))) :
+      sprintf(#s, "%d  %s +%.0f", _b + 1, type_name(slider(bsl(_b, 1))), slider(bsl(_b, 0)));
+    _solo ? strcat(#s, "  SOLO");
+    gfx_x = _xa + 6 * SC; gfx_y = fy + 7 * SC; gfx_drawstr(#s, 4, _xb - 4 * SC, fy + 21 * SC);
+  );
+  hit_add(_xa, fy, _xb - _xa, fmh, 60 + _b);
+  _b += 1;
+);
+_i = 0;
+loop(unb - 1,
+  _xx = f2x(ucross(_i)); _hv = hover_id == 70 + _i;
+  gfx_set(1, 1, 1, _hv ? 0.9 : 0.5); gfx_line(_xx, fy, _xx, fy + fmh - 1); gfx_line(_xx + 1, fy, _xx + 1, fy + fmh - 1);
+  gfx_set(1, 1, 1, _hv ? 1 : 0.75); gfx_circle(_xx, fy + fmh * 0.5, 5 * SC, 1, 1);
+  _hv || (drag && drag_id == 70 + _i) ? ( fnt(4); fmt_hz(#s, ucross(_i)); gfx_set(1, 1, 1, 1); text_l(#s, _xx + 8 * SC, fy + fmh * 0.5 - 7 * SC, 14 * SC); );
+  hit_add(_xx - 6 * SC, fy, 12 * SC, fmh, 70 + _i);
+  _i += 1;
 );
 
 // ---- grafica de historial
@@ -665,7 +810,7 @@ while (_d >= HBOT) (
   gfx_set(1, 1, 1, _d == 0 ? 0.10 : 0.045); gfx_line(hx, _yy, hx + hgw - 1, _yy);
   gfx_set(0.50, 0.53, 0.60, 1);
   sprintf(#s, _d > 0 ? "+%d" : "%d", _d); _d > HBOT ? text_r(#s, 0, _yy - 7 * SC, hx - 6 * SC, 14 * SC);
-  _d -= 6;
+  _d -= 12;
 );
 _wi = hw; _ncol = floor(hgw / SC);
 _spc = 600 / _ncol;
@@ -693,9 +838,7 @@ gfx_set(1.0, 0.45, 0.40, 1); gfx_measurestr("SE AGREGA", _tw, _th); _xx -= _tw; 
 acc(1); gfx_measurestr("SALIDA", _tw, _th); _xx -= _tw + 14 * SC; text_l("SALIDA", _xx, hy + 6 * SC, 14 * SC);
 gfx_set(0.62, 0.65, 0.72, 1); gfx_measurestr("ENTRADA", _tw, _th); _xx -= _tw + 14 * SC; text_l("ENTRADA", _xx, hy + 6 * SC, 14 * SC);
 fnt(4); acc(1);
-slider1 == 0 ? sprintf(#s, "SUB < %d Hz  EMPUJE %+.1f dB  %s", slider5, slider3, type_name(slider2)) :
-slider1 == 1 ? sprintf(#s, "EMPUJE %+.1f dB  MEZCLA %d %%  %s", slider3, slider9, type_name(slider2)) :
-               sprintf(#s, "RADIO %d %%  EMPUJE %+.1f dB  %s", slider11, slider3, type_name(slider2));
+sprintf(#s, "BANDA %d  EMPUJE %+.1f dB  %s", usel + 1, slider(bsl(usel, 0)), type_name(uty));
 text_l(#s, hx + 8 * SC, hy + 6 * SC, 14 * SC);
 
 // ---- medidores
@@ -721,57 +864,72 @@ loop(3,
 );
 hit_add(mx0, dy, MW, dh, 103);
 
-// ---- curva de transferencia (lineal, -1..1; la salida esta normalizada por el empuje, como en el audio)
+// ---- curva de transferencia de la banda en pantalla (lineal, -1..1; la salida normalizada por el empuje)
 gfx_set(0.095, 0.105, 0.135, 1); frect(lx0, dy, LW, dh, 6 * SC);
 _cx0 = lx0 + 16 * SC; _cy0 = dy + 26 * SC; _cs = min(LW - 32 * SC, dh - 76 * SC);
 fnt(4); gfx_set(0.55, 0.58, 0.65, 1);
-sprintf(#s, "CURVA: %s", type_name(slider2)); text_l(#s, lx0 + 12 * SC, dy + 6 * SC, 16 * SC);
+sprintf(#s, "CURVA BANDA %d: %s", usel + 1, type_name(uty)); text_l(#s, lx0 + 12 * SC, dy + 6 * SC, 16 * SC);
 gfx_set(0.13, 0.14, 0.18, 1); gfx_rect(_cx0, _cy0, _cs, _cs, 1);
 gfx_set(1, 1, 1, 0.06); gfx_line(_cx0 + _cs * 0.5, _cy0, _cx0 + _cs * 0.5, _cy0 + _cs); gfx_line(_cx0, _cy0 + _cs * 0.5, _cx0 + _cs, _cy0 + _cs * 0.5);
 gfx_set(1, 1, 1, 0.14); gfx_line(_cx0, _cy0 + _cs, _cx0 + _cs, _cy0);
-_ug = slider1 == 2 ? 10 ^ (slider3 * slider11 / 100 / 20) : 10 ^ (slider3 / 20);
-_upo = slider1 == 2 ? (1 + (_ug - 1) * 0.35) / _ug : 1 / _ug;
-_ufb = shp_ui(slider2, slider4);
-acc(1);
+_ug = 10 ^ (slider(bsl(usel, 0)) / 20); _ubi = slider(bsl(usel, 2)); _ust = clamp(floor(slider(bsl(usel, 3)) + 0.5), 1, 3);
+_ubyp = ubyp;
+acc(_ubyp ? 0.3 : 1);
 _px = -1; _i = 0;
-loop(121,
-  _xi = -1 + 2 * _i / 120; _yo = (shp_ui(slider2, _ug * _xi + slider4) - _ufb) * _upo;
+loop(161,
+  _xi = -1 + 2 * _i / 160; _yo = _ubyp ? _xi : chain_ui(uty, _ug * _xi, _ubi, _ust) / _ug;
   _xx = _cx0 + _cs * (_xi + 1) * 0.5; _yy = _cy0 + _cs * (1 - clamp((_yo + 1) * 0.5, 0, 1));
   _px >= 0 ? ( gfx_line(_px, _py, _xx, _yy, 1); gfx_line(_px, _py + 1, _xx, _yy + 1, 1); );
   _px = _xx; _py = _yy; _i += 1;
 );
 lvl = max(lvl_s, lvl * 0.92);
-lvl > 0.001 ? (
-  _xi = min(lvl, 1); _yo = (shp_ui(slider2, _ug * _xi + slider4) - _ufb) * _upo;
+lvl > 0.001 && !_ubyp ? (
+  _xi = min(lvl, 1); _yo = chain_ui(uty, _ug * _xi, _ubi, _ust) / _ug;
   gfx_set(1, 1, 1, 0.9); gfx_circle(_cx0 + _cs * (_xi + 1) * 0.5, _cy0 + _cs * (1 - clamp((_yo + 1) * 0.5, 0, 1)), 4 * SC, 1, 1);
 );
 _ly = _cy0 + _cs + 8 * SC;
-fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("LATENCIA", lx0 + 12 * SC, _ly, 14 * SC); text_l("TIPO", lx0 + LW * 0.5, _ly, 14 * SC);
+fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("LATENCIA", lx0 + 12 * SC, _ly, 14 * SC); text_l("ETAPAS", lx0 + LW * 0.5, _ly, 14 * SC);
 fnt(6); gfx_set(0.92, 0.93, 0.96, 1);
-slider22 ? text_l("24 muestras", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC) : text_l("0", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC);
-text_l(type_name(slider2), lx0 + LW * 0.5, _ly + 14 * SC, 20 * SC);
+slider5 ? text_l("24 muestras", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC) : text_l("0", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC);
+sprintf(#s, "%d", _ust); text_l(#s, lx0 + LW * 0.5, _ly + 14 * SC, 20 * SC);
 hit_add(lx0, dy, LW, dh, 102);
 
-// ---- panel inferior: modo, tipo, perillas
+// ---- panel inferior: bandas, banda en pantalla, tipo, perillas
 gfx_set(0.10, 0.11, 0.14, 1); gfx_rect(0, py - 4 * SC, WW, WH - py + 4 * SC, 1);
-_x = 14 * SC; _y = py + 6 * SC; _h = 28 * SC;
-fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("MODO", _x, _y, _h); _x += 44 * SC;
+_x = 14 * SC; _y = py + 6 * SC; _h = 26 * SC;
+fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("BANDAS", _x, _y, _h); _x += 54 * SC;
 _k = 0;
-loop(3,
-  _on = slider1 == _k; _hv = hover_id == 40 + _k; _bw = 136 * SC;
-  _on ? mode_rgb(_k, 1) : gfx_set(_hv ? 0.24 : 0.16, _hv ? 0.26 : 0.18, _hv ? 0.31 : 0.23, 1);
+loop(4,
+  _on = unb == _k + 1; _hv = hover_id == 80 + _k; _bw = 30 * SC;
+  _on ? gfx_set(0.86, 0.88, 0.92, 1) : gfx_set(_hv ? 0.24 : 0.16, _hv ? 0.26 : 0.18, _hv ? 0.31 : 0.23, 1);
   frect(_x, _y, _bw, _h, 5 * SC);
-  !_on ? ( mode_rgb(_k, 1); gfx_rect(_x + 8 * SC, _y + _h * 0.5 - 3 * SC, 6 * SC, 6 * SC, 1); );
   fnt(5); _on ? gfx_set(0.07, 0.08, 0.10, 1) : gfx_set(0.86, 0.88, 0.92, 1);
-  text_c(mode_name(_k), _x + (_on ? 0 : 6 * SC), _y, _bw, _h);
-  hit_add(_x, _y, _bw, _h, 40 + _k);
+  sprintf(#s, "%d", _k + 1); text_c(#s, _x, _y, _bw, _h);
+  hit_add(_x, _y, _bw, _h, 80 + _k);
+  _x += _bw + 4 * SC; _k += 1;
+);
+_x += 18 * SC;
+_k = 0;
+loop(unb,
+  _on = usel == _k; _hv = hover_id == 60 + _k; _bw = 84 * SC;
+  _on ? band_rgb(_k, 1) : gfx_set(_hv ? 0.24 : 0.16, _hv ? 0.26 : 0.18, _hv ? 0.31 : 0.23, 1);
+  frect(_x, _y, _bw, _h, 5 * SC);
+  !_on ? ( band_rgb(_k, 1); gfx_rect(_x + 8 * SC, _y + _h * 0.5 - 3 * SC, 6 * SC, 6 * SC, 1); );
+  fnt(5); _on ? gfx_set(0.07, 0.08, 0.10, 1) : gfx_set(0.86, 0.88, 0.92, 1);
+  sprintf(#s, "Banda %d", _k + 1); text_c(#s, _x + (_on ? 0 : 6 * SC), _y, _bw, _h);
+  hit_add(_x, _y, _bw, _h, 60 + _k);
   _x += _bw + 4 * SC; _k += 1;
 );
 _x += 14 * SC;
-fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("TIPO", _x, _y, _h); _x += 36 * SC;
+button(90, _x, _y, 52 * SC, _h, "Solo", slider(bsl(usel, 11))); _x += 56 * SC;
+button(91, _x, _y, 66 * SC, _h, "Bypass", ubyp); _x += 70 * SC;
+button(92, _x, _y, 160 * SC, _h, harm_name(slider(bsl(usel, 8))), slider(bsl(usel, 8)) > 0);
+
+_x = 14 * SC; _y = py + 38 * SC;
+fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("TIPO", _x, _y, _h); _x += 54 * SC;
 _k = 0;
-loop(4,
-  _on = slider2 == _k; _hv = hover_id == 50 + _k; _bw = 70 * SC;
+loop(7,
+  _on = uty == _k; _hv = hover_id == 50 + _k; _bw = 78 * SC;
   _on ? acc(1) : gfx_set(_hv ? 0.24 : 0.16, _hv ? 0.26 : 0.18, _hv ? 0.31 : 0.23, 1);
   frect(_x, _y, _bw, _h, 5 * SC);
   fnt(5); _on ? gfx_set(0.07, 0.08, 0.10, 1) : gfx_set(0.86, 0.88, 0.92, 1);
@@ -780,39 +938,29 @@ loop(4,
   _x += _bw + 4 * SC; _k += 1;
 );
 
-_ky = py + 92 * SC;
+_ky = py + 130 * SC;
 _i = 0;
 loop(kn,
   _id = kl[_i];
-  knob(_id, _kx0 + _i * _ks, _ky, _kr, _ks - 2 * SC, knob_label(_id), knob_value(_id), ctl_get(_id), _id == 8 || _id == 10);
+  knob(_id, _kx0 + _i * _ks, _ky, _kr, _ks - 2 * SC, knob_label(_id), knob_value(_id), ctl_get(_id), knob_bip(_id));
   _i += 1;
 );
-// tarjeta del modo (si hay lugar)
+// tarjeta del tipo (si hay lugar)
 _cx = _kx0 + kn * _ks - _ks * 0.5 + 10 * SC; _cw = WW - 14 * SC - _cx;
-_cw > 260 * SC ? (
-  gfx_set(0.13, 0.14, 0.18, 1); frect(_cx, py + 48 * SC, _cw, 88 * SC, 6 * SC);
-  acc(1); gfx_rect(_cx, py + 54 * SC, 3 * SC, 76 * SC, 1);
-  fnt(5); text_l(mode_name(slider1), _cx + 14 * SC, py + 54 * SC, 18 * SC);
+_cw > 180 * SC ? (
+  gfx_set(0.13, 0.14, 0.18, 1); frect(_cx, py + 76 * SC, _cw, 104 * SC, 6 * SC);
+  acc(1); gfx_rect(_cx, py + 82 * SC, 3 * SC, 92 * SC, 1);
+  fnt(5); sprintf(#s, "Banda %d: %s", usel + 1, ubyp ? "bypass" : type_name(uty)); text_l(#s, _cx + 14 * SC, py + 82 * SC, 18 * SC);
   fnt(2); gfx_set(0.72, 0.75, 0.82, 1);
-  text_l(mode_desc(slider1, 0), _cx + 14 * SC, py + 74 * SC, 16 * SC);
-  text_l(mode_desc(slider1, 1), _cx + 14 * SC, py + 90 * SC, 16 * SC);
-  slider1 == 0 ? (
-    // pendiente del pasa-altos de los armonicos
-    _hv = hover_id == 7;
-    slider7 ? acc(1) : gfx_set(_hv ? 0.24 : 0.17, _hv ? 0.26 : 0.19, _hv ? 0.31 : 0.24, 1);
-    frect(_cx + 14 * SC, py + 110 * SC, 210 * SC, 22 * SC, 5 * SC);
-    fnt(2); slider7 ? gfx_set(0.07, 0.08, 0.10, 1) : gfx_set(0.86, 0.88, 0.92, 1);
-    text_c(slider7 ? "Pasa-altos 24 dB/oct" : "Pasa-altos 12 dB/oct", _cx + 14 * SC, py + 110 * SC, 210 * SC, 22 * SC);
-    hit_add(_cx + 14 * SC, py + 110 * SC, 210 * SC, 22 * SC, 7);
-  ) : (
-    gfx_set(0.50, 0.53, 0.60, 1);
-    slider22 ? sprintf(#s, "%s: latencia 24 muestras (compensada)", os_name(slider22)) : strcpy(#s, "Sin oversampling: sin latencia");
-    text_l(#s, _cx + 14 * SC, py + 112 * SC, 16 * SC);
-  );
+  _lo = usel == 0 ? 20 : ucross(usel - 1); _hi = usel == unb - 1 ? 20000 : ucross(usel);
+  fmt_hz(#s1, _lo); fmt_hz(#s2, _hi); sprintf(#s, "%s a %s", #s1, #s2); text_l(#s, _cx + 14 * SC, py + 102 * SC, 16 * SC);
+  slider5 ? sprintf(#s, "%s: latencia 24 muestras", os_name(slider5)) : strcpy(#s, "Sin oversampling: sin latencia");
+  gfx_set(0.50, 0.53, 0.60, 1); text_l(#s, _cx + 14 * SC, py + 120 * SC, 16 * SC);
+  slider8 ? text_l("Volumen compensado", _cx + 14 * SC, py + 138 * SC, 16 * SC);
 );
 
 // ---- pie
 hint_for(hover_id);
 gfx_set(0.06, 0.065, 0.085, 1); gfx_rect(0, WH - FOOTH, WW, FOOTH, 1);
 fnt(2); gfx_set(0.70, 0.73, 0.80, 1); text_l(#hint, 12 * SC, WH - FOOTH, FOOTH);
-slider23 ? ( acc(1); text_r("ESCUCHANDO SOLO LO QUE SE AGREGA", WW - 300 * SC, WH - FOOTH, 288 * SC, FOOTH); );
+slider6 ? ( acc(1); text_r("ESCUCHANDO SOLO LO QUE SE AGREGA", WW - 300 * SC, WH - FOOTH, 288 * SC, FOOTH); );
