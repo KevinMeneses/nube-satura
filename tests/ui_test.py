@@ -1,51 +1,128 @@
-"""Pruebas de la interfaz con el mouse. Requiere la demo abierta (tests/reopen.sh) y la ventana del FX al frente.
-REAPER a veces no le pasa a la grafica un clic inyectado (ver README): si una accion no cambio nada, se repite una
-vez y se cuenta como "clic perdido"; la prueba falla si el valor sigue mal despues del reintento."""
-import sys, os
-sys.path.insert(0, os.path.dirname(__file__))
-from ui import *
+"""Prueba de la interfaz con el mouse real (cliclick / CGEvent) en un REAPER propio: cada accion se verifica leyendo los
+sliders. Cada seccion prepara su estado sin clics (ui.set), asi un clic perdido no arrastra a los demas casos.
+No tocar el mouse ni el teclado mientras corre. Capturas en tests/out/ui_*.png. Uso: python tests/ui_test.py"""
+import sys, pathlib, time
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import ui
+B = lambda b, k: 11 + 13 * b + k
 fails = 0; lost = 0
-def check(name, got, want):
+def check(name, cond, got=""):
     global fails
-    ok = (want(got) if callable(want) else got == want); fails += not ok
-    print(f"{'OK ' if ok else 'MAL'} {name:46s} {got!r}")
-def act(fn, n):
-    """hace la accion y devuelve el valor del slider n; si no cambio, la repite una vez"""
+    fails += not cond; print(f"{'OK ' if cond else 'MAL'} {name}  {got}")
+def act(name, fn, sl, want, tol=0.01, tries=3):
+    """hace la accion y verifica el slider; si no cambio nada la repite (REAPER a veces pierde un clic inyectado)"""
     global lost
-    v0 = param(n); fn(); v = param(n)
-    if v == v0: lost += 1; print(f"    (clic perdido, se repite)"); fn(); v = param(n)
+    before = ui.param(sl); v = before
+    for i in range(tries):
+        fn(); v = ui.param(sl)
+        if abs(v - want) <= tol or abs(v - before) > 1e-9: break
+        lost += 1
+    check(name, abs(v - want) <= tol, f"slider {sl} = {v:g} (esperado {want:g})")
     return v
+def dragchk(name, args, sl, ok, reset=None, tries=3):
+    """arrastra y verifica ok(antes, despues); si el slider no se movio, repite (REAPER a veces pierde el apreton
+    inyectado). reset() vuelve al estado inicial antes de cada intento."""
+    global lost
+    for i in range(tries):
+        if reset: reset()
+        v0 = ui.param(sl); ui.drag(*args); v1 = ui.param(sl)
+        if v1 != v0: break
+        lost += 1
+    check(name, ok(v0, v1), f"{v0:g} -> {v1:g}")
+    return v1
+def state(nb, sel=0):
+    ui.set(1, nb); ui.set(10, sel)
 
-subprocess.run(["osascript", "-e", 'tell application "REAPER" to activate']); time.sleep(0.6)
-cc(f"c:{pt(500, 5)}")
-check("arranca con 'Pies en la arena' (empuje 6)", num(param(3)), 6.0)
-check("modo armonicos del sub", param(1), "Armonicos del sub")
-check("clic en Saturar todo", act(lambda: click(*MODE(1)), 1), "Saturar todo")
-check("clic en Radio vieja", act(lambda: click(*MODE(2)), 1), "Radio vieja")
-x, y = KNOB(0, 14); act(lambda: drag(x, y, x, y + 40), 11)
-check("radio: arrastrar Cantidad hacia abajo baja", num(param(11)), lambda v: v < 100)
-dclick(x, y); check("radio: doble clic en Cantidad = 100", num(param(11)), 100.0)
-x, y = KNOB(3, 14); cc(f"m:{pt(x, y)}"); f0 = num(param(12))
-check("radio: rueda sobre Graves cambia", num(act(lambda: wheel(5), 12)), lambda v: v != f0)
-check("clic en Armonicos del sub", act(lambda: click(*MODE(0)), 1), "Armonicos del sub")
-check("tipo Cinta", act(lambda: click(*TYPE(1)), 2), "Cinta")
-check("tipo Duro", act(lambda: click(*TYPE(3)), 2), "Duro")
-check("tipo Suave", act(lambda: click(*TYPE(0)), 2), lambda v: v.startswith("Suave"))
-g0 = num(param(3)); x, y = KNOB(0)
-check("arrastrar Empuje hacia arriba sube", num(act(lambda: drag(x, y, x, y - 40), 3)), lambda v: v > g0 + 1)
-check("doble clic en Empuje = 6", num(act(lambda: dclick(x, y), 3)), 6.0)
-check("arrastrar en la grafica sube el empuje", num(act(lambda: drag(*GRAPH, GRAPH[0], GRAPH[1] - 60), 3)), lambda v: 8 < v < 12)
-x, y = KNOB(2); cc(f"m:{pt(x, y)}"); f0 = num(param(5))
-check("rueda sobre Corte cambia", num(act(lambda: wheel(5), 5)), lambda v: v != f0)
-check("pendiente 24 dB/oct", act(lambda: click(*SLOPE), 7), lambda v: v.startswith("24"))
-check("pendiente 12 dB/oct", act(lambda: click(*SLOPE), 7), lambda v: v.startswith("12"))
-check("oversampling 8x", act(lambda: click(*OS), 22), "8x")
-check("oversampling apagado", act(lambda: click(*OS), 22), "Apagado")
-check("oversampling 4x", act(lambda: click(*OS), 22), "4x")
-check("escuchar cambios", act(lambda: click(*DELTA), 23), lambda v: v.startswith("Solo"))
-check("escuchar cambios apagado", act(lambda: click(*DELTA), 23), "Normal")
-def menu(): click(*PRESETS); time.sleep(0.6); cc("kp:arrow-down", "kp:return")
-act(menu, 1)
-check("menu Presets -> Nube baja radio X2", (param(1), num(param(12))), ("Radio vieja", 450.0))
-print(f"FALLAS: {fails}   (clics perdidos y repetidos: {lost})")
+wid = ui.start(preset=0)
+try:
+    ui.shot(ui.OUT / "ui_1_inicio.png", wid)
+    # ---- cantidad de bandas
+    state(1); L = ui.layout(1)
+    act("Bandas: 4", lambda: ui.click(*L["nbands"](3)), 1, 4)
+    act("Bandas: 2", lambda: ui.click(*L["nbands"](1)), 1, 2)
+    act("Bandas: 3", lambda: ui.click(*L["nbands"](2)), 1, 3)
+    act("Bandas: 4 otra vez", lambda: ui.click(*L["nbands"](3)), 1, 4)
+    # ---- elegir banda (boton y mapa)
+    state(4, 0); L = ui.layout(4)
+    act("Pestaña Banda 3", lambda: ui.click(*L["tab"](2)), 10, 2)
+    act("Mapa: clic en la zona de la banda 1 (60 Hz)", lambda: ui.click(L["f2x"](60), L["map_y"]), 10, 0)
+    act("Mapa: clic en la zona de la banda 4 (10 kHz)", lambda: ui.click(L["f2x"](10000), L["map_y"]), 10, 3)
+    act("Pestaña Banda 2", lambda: ui.click(*L["tab"](1)), 10, 1)
+    # ---- tipo, solo, bypass, armonicos (banda 3)
+    state(4, 2)
+    for k, n in ((5, "Fuzz"), (6, "Foldback"), (4, "Overdrive"), (0, "Suave")):
+        act(f"Tipo {n} (banda 3)", lambda k=k: ui.click(*L["type"](k)), B(2, 1), k)
+    act("Solo banda 3", lambda: ui.click(*L["solo"]), B(2, 11), 1)
+    act("Solo banda 3: apagar", lambda: ui.click(*L["solo"]), B(2, 11), 0)
+    act("Bypass banda 3", lambda: ui.click(*L["bypass"]), B(2, 12), 1)
+    ui.shot(ui.OUT / "ui_2_bypass.png", wid)
+    act("Bypass banda 3: apagar", lambda: ui.click(*L["bypass"]), B(2, 12), 0)
+    act("Armonicos: 12 dB", lambda: ui.click(*L["harm"]), B(2, 8), 1)
+    ui.shot(ui.OUT / "ui_3_armonicos.png", wid)
+    act("Armonicos: 24 dB", lambda: ui.click(*L["harm"]), B(2, 8), 2)
+    act("Armonicos: no", lambda: ui.click(*L["harm"]), B(2, 8), 0)
+    check("Las demas bandas no cambiaron de tipo", [ui.param(B(b, 1)) for b in (0, 1, 3)] == [0, 0, 0])
+    # ---- perillas de la banda 3 (8: empuje, asimetria, etapas, foco, foco dB, mezcla, volumen, salida)
+    state(4, 2); ui.set(B(2, 0), 6)
+    kx, ky = L["knob"](0, 8)
+    dragchk("Empuje: arrastrar arriba lo sube", (kx, ky, kx, ky - 60), B(2, 0), lambda a, b: b > a + 5, lambda: ui.set(B(2, 0), 6))
+    act("Empuje: doble clic = +6 dB", lambda: ui.dclick(kx, ky), B(2, 0), 6)
+    kx, ky = L["knob"](2, 8)
+    dragchk("Etapas: arrastrar arriba = 3", (kx, ky, kx, ky - 180), B(2, 3), lambda a, b: b == 3, lambda: ui.set(B(2, 3), 1))
+    kx, ky = L["knob"](4, 8)
+    v0 = ui.param(B(2, 5)); ui.cc(f"m:{ui.pt(kx, ky)}"); ui.wheel(5); v1 = ui.param(B(2, 5))
+    check("Foco (dB): rueda arriba lo sube", v1 > v0, f"{v0:g} -> {v1:g}")
+    kx, ky = L["knob"](5, 8)
+    dragchk("Mezcla: arrastrar abajo la baja", (kx, ky, kx, ky + 80), B(2, 6), lambda a, b: b < 100, lambda: ui.set(B(2, 6), 100))
+    kx, ky = L["knob"](7, 8)
+    dragchk("Salida: arrastrar abajo la baja", (kx, ky, kx, ky + 40), 7, lambda a, b: b < 0, lambda: ui.set(7, 0))
+    act("Salida: doble clic = 0 dB", lambda: ui.dclick(kx, ky), 7, 0)
+    check("Las perillas no tocaron la banda 1", ui.param(B(0, 0)) == 6 and ui.param(B(0, 3)) == 1)
+    # ---- grafica: arrastrar = empuje de la banda en pantalla
+    ui.set(B(2, 0), 6)
+    gx, gy = L["graph"]
+    dragchk("Grafica: arrastrar arriba sube el empuje de la banda 3", (gx, gy, gx, gy - 60), B(2, 0), lambda a, b: b > a + 5,
+            lambda: ui.set(B(2, 0), 6))
+    # ---- cruces (4 bandas: 150 / 1500 / 6000)
+    state(4, 0); ui.set(2, 150); ui.set(3, 1500); ui.set(4, 6000)
+    hy_ = L["handle_y"]
+    dragchk("Cruce 1: arrastrar a 300 Hz", (L["f2x"](150), hy_, L["f2x"](300), hy_), 2, lambda a, b: 260 < b < 345,
+            lambda: ui.set(2, 150))
+    dragchk("Cruce 1: no pasa al cruce 2 (tope = 1500 / 1.2 = 1250)", (L["f2x"](300), hy_, L["f2x"](5000), hy_), 2,
+            lambda a, b: abs(b - 1250) < 2, lambda: ui.set(2, 300))
+    act("Cruce 1: doble clic = 150 Hz", lambda: ui.dclick(L["f2x"](ui.param(2)), L["handle_y"]), 2, 150, 1)
+    dragchk("Cruce 3: arrastrar a 12 kHz", (L["f2x"](6000), hy_, L["f2x"](12000), hy_), 4, lambda a, b: 10500 < b < 13500,
+            lambda: ui.set(4, 6000))
+    ui.shot(ui.OUT / "ui_4_cruces.png", wid)
+    # ---- botones de arriba
+    ui.set(5, 1); ui.set(6, 0); ui.set(8, 1)
+    act("Oversampling: 4x -> 8x", lambda: ui.click(*L["os"]), 5, 2)
+    act("Oversampling: 8x -> sin", lambda: ui.click(*L["os"]), 5, 0)
+    act("Oversampling: sin -> 4x", lambda: ui.click(*L["os"]), 5, 1)
+    act("Escuchar cambios", lambda: ui.click(*L["delta"]), 6, 1)
+    act("Escuchar cambios: apagar", lambda: ui.click(*L["delta"]), 6, 0)
+    act("Compensar volumen: apagar", lambda: ui.click(*L["comp"]), 8, 0)
+    act("Compensar volumen: prender", lambda: ui.click(*L["comp"]), 8, 1)
+    # ---- presets: abrir el menu y elegir la fila 1 (la 0 es el titulo) con un clic
+    state(1, 0); ui.set(B(0, 8), 0); ui.set(B(1, 12), 0)
+    check("Presets: se abre el menu", ui.menu_pick(*L["presets"], 1))
+    v = ui.param(1); check("Presets: 'Pies en la arena' pone 2 bandas", v == 2, f"{v:g}")
+    check("Preset: banda 1 en solo armonicos 12 dB", ui.param(B(0, 8)) == 1, f"{ui.param(B(0, 8)):g}")
+    check("Preset: banda 2 en bypass", ui.param(B(1, 12)) == 1, f"{ui.param(B(1, 12)):g}")
+    check("Preset: cruce 150 Hz, asimetria 0.4", ui.param(2) == 150 and abs(ui.param(B(0, 2)) - 0.4) < 1e-6)
+    ui.shot(ui.OUT / "ui_5_preset.png", wid)
+    # ---- con armonicos la banda muestra 9 perillas: pasa-altos y nivel de armonicos
+    L = ui.layout(2)
+    kx, ky = L["knob"](5, 9)
+    dragchk("Pasa-altos de los armonicos: arrastrar arriba lo sube", (kx, ky, kx, ky - 30), B(0, 9), lambda a, b: b > a)
+    # ---- bajar a 1 banda con la banda 2 en pantalla: queda la 1
+    state(2, 1)
+    act("Bandas: 1 (con la banda 2 en pantalla)", lambda: ui.click(*L["nbands"](0)), 1, 1)
+    L = ui.layout(1)
+    kx, ky = L["knob"](0, 9)
+    dragchk("Con 1 banda la perilla Empuje mueve la banda 1", (kx, ky, kx, ky - 40), B(0, 0), lambda a, b: b > a)
+    ui.shot(ui.OUT / "ui_6_fin.png", wid)
+finally:
+    ui.stop()
+print(f"\nclics perdidos y repetidos: {lost}\nFALLAS: {fails}")
 sys.exit(1 if fails else 0)
