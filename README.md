@@ -1,21 +1,24 @@
 <!-- en -->
 # Nube Satura
 
-A free saturator for [REAPER](https://www.reaper.fm), written as a JSFX (macOS / Windows / Linux), part of the
-[Nube plugins](https://github.com/KevinMeneses/nube-plugins).
+A free multiband saturator for [REAPER](https://www.reaper.fm), written as a JSFX (macOS / Windows / Linux), part of
+the [Nube plugins](https://github.com/KevinMeneses/nube-plugins).
 
 ![Nube Satura](docs/captura.png)
 
-Three modes: **sub harmonics** (saturates only the low end and adds the harmonics in parallel without the
-fundamental, so an 808 is heard on phone and laptop speakers while the sub stays untouched), **saturate all**
-(with dry/wet mix) and **old radio / lo-fi** (band-pass, nasal, saturation, static, wow, width, bit depth, sample-rate
-reduction and a crunchy exciter, with an automatable amount). Four curves: soft (tanh), tape, tube (asymmetric, even
-harmonics) and hard, with 4x or 8x internal oversampling (24 samples of latency). 23 presets for trap, drill,
-reggaeton and dancehall. ~5.5 % CPU at 4x, ~12 % at 8x.
+Splits the signal into **1 to 4 bands** (Linkwitz-Riley 24 dB/oct crossovers, draggable on the band map; unsaturated,
+the bands add back to a flat response) and saturates each one on its own. Seven curves: soft (tanh), tape, tube,
+hard, **overdrive** (asymmetric pedal clipping), **fuzz** (near-square clipping plus rectification) and **foldback**
+(the wave folds over itself). Per band: drive up to **+48 dB**, asymmetry (even harmonics), **1 to 3 stages** in
+series, a **focus** EQ that boosts a frequency before the curve and removes it after (so that zone breaks up first
+without changing the clean tone), mix, level, solo, bypass and a **harmonics only** option (adds just what the
+saturation creates, without the fundamental: an 808 is heard on a phone while the sub stays untouched). Optional
+automatic gain compensation, 4x or 8x internal oversampling (24 samples of latency). 23 presets for 808s, bass, vocals,
+drums, master, multiband and overdrive.
 
-It reproduces the two JSFX it replaces with oversampling off: `claude_sub_sat` (long kick of "Pies en la arena") to
-−175 dB, and `claude_radio` (Outro 2 tests of "Nube baja") except for the −80 dB static the original adds even at its
-minimum.
+Version 2.0 replaces the three modes of 1.x: *sub harmonics* is now a preset (two bands, the low one in harmonics
+only), and *old radio / lo-fi* will move to its own plugin (Nube Lofi). Projects saved with 1.x do not load their
+settings into 2.0.
 
 **Install** — with [ReaPack](https://reapack.com): *Extensions → ReaPack → Import repositories*, paste
 `https://github.com/KevinMeneses/nube-plugins/raw/main/index.xml`, then install **Nube Satura**. Or copy
@@ -23,46 +26,56 @@ minimum.
 **JS: Nube Satura**. The interface is in Spanish.
 
 **How it was made** — designed and built with [Claude Code](https://claude.com/claude-code). Since an AI can't
-listen, every feature is verified by rendering test cases inside REAPER and comparing them with the original JSFX,
-with a numpy model of the same algorithm and with theory, and the aliasing is measured (`tests/run.sh`).
+listen, every feature is verified by rendering test cases inside REAPER and comparing them sample by sample with a
+numpy model of the same algorithm and with theory, and the aliasing is measured (`tests/run.sh`).
 
 **License** — GPL-3.0-or-later (see `LICENSE`).
 
 ---
 
 ## Español
-Saturador para REAPER (JSFX, macOS/Windows/Linux), hermano de [Nube Clip](https://github.com/KevinMeneses/nube-clip)
-y los demás Nube. Une dos JSFX que usé en mis canciones: `claude_sub_sat` (armónicos del sub en paralelo, en el kick
-largo de "Pies en la arena") y `claude_radio` (radio vieja / lo-fi, en las pruebas del Outro 2 de "Nube baja"). Con el
-oversampling apagado da **exactamente** lo mismo que ellos.
+Saturador multibanda para REAPER (JSFX, macOS/Windows/Linux), hermano de [Nube Clip](https://github.com/KevinMeneses/nube-clip)
+y los demás Nube.
 
-### Modos
-- **Armónicos del sub**: toma lo de abajo del *Corte* (pasa-bajos Butterworth), lo satura, le quita la fundamental con un
-  *Pasa-altos* (12 dB/oct como el original, o 24 dB/oct Butterworth de 4º orden) y suma esos armónicos a la señal
-  original con el volumen de *Armónicos*. La señal original no se toca: el sub queda igual y se le agrega lo que un
-  parlante chico sí puede reproducir. Ojo: la saturación se normaliza por el empuje (como en `claude_sub_sat`), así
-  que el *Empuje* cambia el carácter (más armónicos altos) y el volumen de los armónicos se ajusta con *Armónicos*.
-- **Saturar todo**: toda la señal pasa por la curva, con *Mezcla* seca/saturada (saturación en paralelo). El nivel bajo
-  queda igual (pendiente 1); los picos se redondean. Las curvas asimétricas llevan un quita-continua de 10 Hz.
-- **Radio vieja**: la cadena de `claude_radio` (vaivén de afinación a 4.5 Hz, ancho, pasa-banda de 4º orden, nasal en
-  1.6 kHz, saturación, lo-fi de bits y retención de muestras, "crujiente" y estática filtrada). La *Cantidad* reemplaza a
-  "Desde / Rampa" del original: automatízala para que la canción se aleje de a poco (0 = señal original exacta).
+### Bandas
+De 1 a 4. Con 1, toda la señal pasa junta. Con más, cruces Linkwitz-Riley de 4º orden (SVF trapezoidal, como Nube
+Transient) en árbol, con pasa-todos que alinean la fase de las otras bandas: sin saturar, la suma es la señal original
+con la fase girada y la magnitud plana. Los cortes se arrastran en el mapa de bandas (arriba de la gráfica). Cada banda
+tiene su empuje, tipo, asimetría, etapas, foco, mezcla, volumen, solo, bypass y "solo armónicos".
 
-### Curvas (pendiente 1 en el centro, satura en ±1)
+### Curvas (pendiente 1 en el centro: el nivel bajo no cambia)
 | Tipo | Curva | Carácter |
 |---|---|---|
-| Suave | tanh | la de los originales; impares, la *Asimetría* agrega pares |
+| Suave | tanh | impares; la *Asimetría* agrega pares |
 | Cinta | x / √(1 + x²) | comprime antes y redondea más suave |
 | Válvula | la de cinta corrida 0.35 | asimétrica de por sí: 2º armónico desde poco empuje |
 | Duro | x / (1 + x⁶)^(1/6) | recorte casi duro, sin esquina |
+| Overdrive | arriba x / (1 + x⁴)^(1/4) hasta 1, abajo 0.6·tanh(x / 0.6) | recorte asimétrico de pedal |
+| Fuzz | recorte de orden 8 + 0.35 × rectificado suave | casi cuadrado, con octava arriba |
+| Foldback | sin(x) | la onda se dobla: armónicos metálicos; con mucho empuje pliega a propósito |
 
-El "duro" no tiene esquina a propósito: un recorte duro de verdad genera armónicos que bajan tan lento que aunque se
-sature a 4x u 8x vuelven plegados (medido en el prototipo: −47 dB a 7 kHz con +9 dB y 4x, contra −107 dB con esta curva).
+Ninguna tiene esquinas: un recorte duro de verdad genera armónicos que bajan tan lento que aunque se sature a 4x u 8x
+vuelven plegados. El rectificado del fuzz usa √(x² + 0.01) en vez de |x| por lo mismo.
+
+### Empuje, etapas, foco y compensación de volumen
+- **Empuje** hasta +48 dB. La salida se divide por el empuje (el nivel bajo queda igual y los picos se aplastan), así
+  que sin compensación, mucho empuje baja el volumen.
+- **Compensar volumen** (arriba, prendido por defecto): para cada banda calcula cuánto baja un seno de −18 dBFS al
+  pasar por la curva (con su empuje, asimetría y etapas) y lo devuelve. Es fija (no sigue a la señal), así que no
+  bombea. No se aplica en "solo armónicos", donde el nivel lo pone *Armónicos*.
+- **Etapas**: la señal pasa 1 a 3 veces por la curva, como pedales en cadena.
+- **Foco**: un realce (campana) antes de la curva y el mismo en negativo después. La parte limpia sale igual; lo que
+  cambia es dónde satura primero (un overdrive con foco en 800–1500 Hz suena a pedal de guitarra).
+
+### Solo armónicos
+Satura la banda, le quita la fundamental con un pasa-altos (12 dB/oct, o 24 dB/oct Butterworth de 4º orden) y suma
+solo esos armónicos a la banda original con el volumen de *Armónicos*. Es lo que hacía el modo "Armónicos del sub":
+con la banda grave así y la de arriba en bypass, el sub queda igual y se le agrega lo que un parlante chico sí suena.
 
 ### Oversampling
-4x u 8x propio (sinc con ventana de Kaiser, 97 / 193 coeficientes: plano hasta 20 kHz, −64 dB desde 28 kHz). La parte
-lineal de la señal pasa intacta y solo el residuo de la curva se filtra y se baja. Latencia 24 muestras en los dos
-(REAPER la compensa). El lo-fi de muestreo y bits va después, sin oversampling: su aliasing es a propósito.
+4x u 8x propio, por banda (sinc con ventana de Kaiser, 97 / 193 coeficientes: plano hasta 20 kHz, −64 dB desde
+28 kHz). La parte lineal pasa intacta y solo el residuo de la curva se filtra y se baja. Latencia 24 muestras con los
+dos (REAPER la compensa).
 
 ## Instalar
 
@@ -74,13 +87,16 @@ Crea un enlace en `~/Library/Application Support/REAPER/Effects/Nube Satura/`. E
 
 ## Cómo se usa
 
-Elige el modo y el tipo, sube el **Empuje** y escucha con **Escuchar cambios** (suena solo lo que el plugin agrega).
-En un 808: modo *Armónicos del sub*, Pasa-altos un poco arriba de la nota más grave del 808, 24 dB/oct, y sube
-*Armónicos* hasta que se oiga en el celular.
+Elige cuántas bandas, mueve los cortes en el mapa, elige una banda (en el mapa o con sus botones), su tipo, y sube el
+**Empuje**. **Escuchar cambios** deja sonar solo lo que el plugin agrega; **Solo** escucha una banda.
+En un 808: preset "808 - que se oiga en el celular", y ajusta el corte y el pasa-altos un poco arriba de la nota más
+grave.
 
 | Acción | Cómo |
 |---|---|
-| Empuje | Perilla o **arrastra arriba/abajo en la gráfica** |
+| Empuje de la banda | Perilla o **arrastra arriba/abajo en la gráfica** |
+| Cortes entre bandas | Arrastra las líneas del mapa de bandas; doble clic = valor por defecto |
+| Elegir banda | Clic en su zona del mapa o en su botón |
 | Perillas | Arrastra arriba/abajo o usa la rueda; **Shift** = fino; **doble clic** = valor por defecto |
 | Oversampling | Botón de arriba: sin / 4x / 8x |
 | Presets | Botón *Presets* o clic derecho en la gráfica |
@@ -90,80 +106,64 @@ En un 808: modo *Armónicos del sub*, Pasa-altos un poco arriba de la nota más 
 
 | Preset | Qué hace |
 |---|---|
-| Nube baja - radio Outro 2 (X2) | Radio 450 Hz–3.2 kHz, nasal +4, empuje 6, estática −40, vaivén 12 ct, ancho 30 %, salida +1 (la prueba X2) |
-| Nube baja - radio sutil (X4) | 100 Hz–8 kHz, nasal +1, empuje 2, estática −55, vaivén 4 ct, ancho 75 %, salida +0.7 (X4) |
-| Nube baja - lo-fi Outro 2 (X8c) | Sin banda, 9.5 bits, muestreo /2.5, estática −52.5 (X8c, sin la cinta de vinilo, que era otra pista) |
-| Pies en la arena - kick largo | Exactamente `claude_sub_sat` como está en el kick largo (150 Hz, +6, asimetría 0.4, 90 Hz) |
-| 808 - que se oiga en el celular | Válvula +12, corte 120, pasa-altos 100 Hz 24 dB/oct, armónicos +6 |
-| 808 drill - armonicos fuertes | Duro +12, corte 150, pasa-altos 110, armónicos +6 |
-| 808 reggaeton / dembow - calido | Válvula +9, corte 140, pasa-altos 90, armónicos −2 |
-| Bajo / reese - presencia | Cinta +9, corte 250, pasa-altos 150 |
-| Bus de bajos (kick + 808) | Cinta +8, corte 130, pasa-altos 100, armónicos −1 |
-| Master - cinta suave | Saturar todo, cinta +3 |
+| Pies en la arena - kick largo | 2 bandas, corte 150: la grave suave +6, asimetría 0.4, solo armónicos 12 dB/oct desde 90 Hz (lo de `claude_sub_sat`) |
+| 808 - que se oiga en el celular | Corte 140, válvula +12, pasa-altos 100 Hz 24 dB/oct, armónicos +7 |
+| 808 drill - armonicos fuertes | Corte 150, duro +12, pasa-altos 110, armónicos +6 |
+| 808 reggaeton / dembow - calido | Corte 140, válvula +9, pasa-altos 90, armónicos −2 |
+| Bajo / reese - presencia | Corte 250, cinta +9, pasa-altos 150 |
+| Bus de bajos (kick + 808) | Corte 130, cinta +8, pasa-altos 100, armónicos −1 |
+| Master - cinta suave | 1 banda, cinta +3 |
 | Master lo-fi / chill | Cinta +8, mezcla 60 % |
 | Voz rap - valvula | Válvula +6, mezcla 40 % |
 | Voz drill - agresiva | Duro +12, mezcla 30 % |
 | Bus de bateria - cinta | Cinta +6, mezcla 70 % |
 | Snare / clap - crunch | Duro +9, mezcla 50 % |
-| 808 rage - distorsion total | Duro +18, todo saturado, salida −3 |
 | Melodia - calidez | Válvula +4 |
-| Radio vieja (AM) | 500 Hz–3 kHz, nasal +5, empuje 9, estática −38, vaivén 15 ct, mono |
-| Telefono | 300 Hz–3.4 kHz, duro +12, mono, sin estática |
-| Lo-fi - cassette | Agudos hasta 9 kHz, cinta +4, estática −55, vaivén 8 ct |
-| Lo-fi - sampler 12 bits | 12 bits, muestreo /1.75 (27 kHz) |
-| Lo-fi - crujiente | El excitador de X6b: agudos desde 3 kHz saturados y sumados a −10, estática −52 |
-| Por defecto | Los valores por defecto de `claude_sub_sat` (y de `claude_radio` en el modo radio), 4x |
+| 808 - grave limpio / medios rotos | 2 bandas, corte 100: grave intacto; arriba overdrive +24 con foco en 800 Hz |
+| 808 rage - distorsion total | 2 bandas, corte 120: grave cinta +6; arriba fuzz +30, 2 etapas, foco 1.2 kHz |
+| 808 rage - foldback | 2 bandas, corte 120: grave cinta +3; arriba foldback +18, mezcla 80 % |
+| Voz - cuerpo limpio / presencia saturada | 2 bandas, corte 2 kHz: abajo intacto; arriba válvula +12, mezcla 50 % |
+| Voz distorsionada | Overdrive +30, 2 etapas, foco 1.5 kHz +9 |
+| Guitarra / synth sucio | Fuzz +24, foco 800 Hz +6 |
+| Overdrive - pedal | Overdrive +24, asimetría 0.1, foco 900 Hz +6 |
+| Fuzz - total | Fuzz +36, 2 etapas |
+| Master multibanda - pegamento | 4 bandas (120 / 1000 / 6000): cinta y válvula suaves, mezclas de 60 a 100 % |
+| Por defecto | 1 banda, suave +6, 4x, volumen compensado |
 
 ## Pruebas
 
-`tests/run.sh` (REAPER + Python con numpy, scipy y soundfile):
+`tests/run.sh` (REAPER + Python con numpy, scipy y soundfile). Abre un REAPER **propio** (`-newinst`), así que no toca
+el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube Satura Dev`) y lo borra al terminar.
+`tests/run.sh perf` mide el CPU.
 
-- **Igual a los JSFX originales** (sin oversampling): `claude_sub_sat` por defecto da un archivo idéntico con 808 reales
-  y −175 dB de diferencia máxima con música (redondeo); `claude_radio` (por defecto, X4 y lo-fi X8c + crujiente) difiere solo en el ruido de −80 dB que el
-  original suma con la estática al mínimo (Nube Satura ahí la apaga); la estática a −40 tiene el mismo nivel (±0.3 dB)
-  y espectro.
-- **Con oversampling, contra los originales**: preset "Pies en la arena" a 4x −121 dB, sub a 8x −123 dB, radio a 4x
-  −65 dB (otra vez el ruido de −80 dB del original).
-- **Contra un modelo en numpy** del mismo algoritmo (`tests/proto.py`): 50 renders (los cuatro tipos en los tres modos,
-  4x y 8x, lo-fi, cantidad parcial, escuchar cambios y los presets sin estática), peor diferencia −105 dB.
-- **Aliasing** (tono de 7019 Hz a −6 dBFS en *Saturar todo*, energía que no es armónico entre 20 Hz y 20 kHz, bajo la
-  fundamental):
-
-  | +9 dB | sin OS | 4x | 8x | +18 dB con 8x |
-  |---|---|---|---|---|
-  | Suave | −35.8 | −120.5 | −118.2 | −91.4 |
-  | Cinta | −32.0 | −113.7 | −111.8 | −91.0 |
-  | Válvula | −27.2 | −103.0 | −102.4 | −90.4 |
-  | Duro | −39.3 | −106.9 | −107.3 | −87.7 |
-
-  En música (premaster de Nube baja, duro +12 dB) contra el mismo algoritmo a 32x: aliasing −81 dB bajo la señal sin
-  oversampling, −127 dB con 4x. Con 3 kHz y 4x, todas las curvas bajo −90 dB.
-- **La fundamental no se toca**: seno de 50 Hz con +12 dB de empuje: la fundamental cambia −0.11 dB (24 dB/oct);
-  armónicos 2º −27, 3º −22 dB. Con 808 reales (F#1 y A1) y el preset "808 - que se oiga en el celular": +6.4 dB por
-  encima de 150 Hz (lo que suena en un celular), −0.2 dB bajo 80 Hz.
-- Latencia compensada en los tres modos (muestra 48000 exacta), radio con cantidad 0 y mezcla 0 = entrada exacta,
-  picos y LUFS de los 23 presets.
-- `tests/perf.lua`: CPU (10 instancias, 60 s): 0.3 % sin oversampling, 5.5–5.8 % con 4x, 11.7–13 % con 8x.
-- `tests/ui_test.py`: 23 pruebas de la interfaz con el mouse (modos, tipos, perillas de los modos sub y radio,
-  arrastrar en la gráfica, doble clic, rueda, pendiente, oversampling, escuchar cambios, menú de presets): 0 fallas.
-  Como en Nube Clip, REAPER 7.86 a veces no le pasa a la gráfica un clic inyectado (1–3 por corrida, en lugares
-  distintos; un clic suelto sobre el mismo botón funciona 7 de 7 veces): si una acción no cambió nada, la prueba la
-  repite una vez y cuenta los "clics perdidos" aparte.
+- **Contra un modelo en numpy** del mismo algoritmo (`tests/proto.py`), muestra a muestra: las 7 curvas, sin OS / 4x /
+  8x, 2, 3 y 4 bandas (con los cortes desordenados), etapas, foco, sin compensación, solo, escuchar cambios, solo
+  armónicos 12 y 24 dB/oct y los presets: peor diferencia −150 dB.
+- **Cruces**: 4 bandas en bypass = entrada con la misma energía (±0.01 dB) y respuesta plana (el modelo con un impulso:
+  0.000 dB de desvío).
+- **La fundamental no se toca**: seno de 50 Hz, solo armónicos 24 dB/oct con +12 dB: la fundamental cambia +0.07 dB;
+  armónicos 2º −28, 3º −22 dB. Con 808 reales (F#1 y A1) y el preset "808 - que se oiga en el celular": +5.6 dB por
+  encima de 150 Hz (lo que suena en un celular), +0.09 dB bajo 80 Hz.
+- Latencia compensada con y sin oversampling y con 4 bandas a 8x (la ráfaga empieza en la muestra 48000 exacta); mezcla
+  0 = entrada exacta (−300 dB).
+- `tests/run.sh perf`: CPU (10 instancias, 60 s): 1 banda 4x 5.5 %, 1 banda duro con 3 etapas 8x 22 %, 4 bandas 4x 26 %,
+  4 bandas 8x 53 %, 4 bandas fuzz con 3 etapas y foco 8x 90 % de un núcleo por instancia. Cada banda tiene su propio
+  oversampling: con muchas bandas, mejor 4x.
 
 Los casos con música usan grabaciones propias que no están en el repo (`tests/signals/`, las crea
 `tests/make_signals.py` desde el premaster de Nube baja y la librería de 808); sin ellas esos casos no se pueden correr.
 
 ## Detalles técnicos
 
-- Cadena: [sub: pasa-bajos → empuje] / [todo: empuje] / [radio: vaivén → ancho → pasa-banda → nasal → empuje] →
-  curva (directa o a 4x/8x) → [sub: pasa-altos → suma a la original] / [todo: mezcla] / [radio: bits, retención,
-  crujiente, estática, cantidad] → salida.
+- Cadena por banda: [foco +] → empuje → curva × etapas (directa o a 4x/8x) → ÷ empuje × compensación → [foco −] →
+  [solo armónicos: pasa-altos → suma a la banda] / [mezcla, con quita-continua de 10 Hz si la curva es asimétrica] →
+  volumen. Las bandas se suman (las que están en solo, si hay alguna) → salida.
+- Cruces de 4 bandas: corte del medio primero; los graves pasan por el pasa-todo del corte alto y los agudos por el del
+  corte bajo antes de partirse, así las cuatro quedan con la misma fase.
 - Oversampling: r = u − curva(u) con u = la señal subida a L x (fase 0 = la muestra misma; las demás fases con 24
-  coeficientes); r se filtra y se baja y la salida es la señal retrasada 24 muestras menos r.
+  coeficientes); r se filtra y se baja y la salida es la señal retrasada 24 muestras menos r. Cada banda tiene su
+  historial; una banda en bypass no gasta CPU (solo su retraso).
 - REAPER vuelve a correr `@init` al dar play o renderizar sin borrar las variables: el estado del audio se pone a cero
-  ahí, como en `claude_radio`.
-- La retención del lo-fi con factores que no son exactos en binario (2.3, 3.3) depende del redondeo en los empates:
-  igual que el original; en las pruebas se usan factores exactos (2.5, 3.25, 1.75).
-- La gráfica corre en otro hilo y en EEL2 las variables globales se comparten: el audio y la interfaz tienen sus
-  propias copias de la curva (`shp` / `shp_ui`) y no usan los mismos nombres temporales (un `_x` compartido hacía que
-  los botones de modo y tipo se dibujaran amontonados).
+  ahí.
+- EEL2 no distingue mayúsculas de minúsculas en los nombres (`_B` y `_b` son la misma variable) y la gráfica corre en
+  otro hilo con las mismas globales: las temporales del audio llevan el prefijo `a_` y las de la interfaz `_`.
