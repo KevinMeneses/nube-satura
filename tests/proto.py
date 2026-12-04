@@ -28,7 +28,7 @@ def shp(x, ty):
     if ty == 3: a = x * x; return x / (1 + a * a * a) ** (1 / 6)
     if ty == 4: return np.where(x >= 0, x / np.sqrt(np.sqrt(1 + (x * x) ** 2)), 0.6 * np.tanh(np.clip(x / 0.6, -20, 20)))
     if ty == 5:
-        a = x * x; a = x / np.sqrt(np.sqrt(np.sqrt(1 + (a * a) ** 2))); return a + 0.35 * (np.sqrt(a * a + 0.01) - 0.1)
+        a = x * x; a = x / np.sqrt(np.sqrt(np.sqrt(1 + (a * a) ** 2))); return a + 0.35 * (np.sqrt(a * a + 0.09) - 0.3)
     return np.sin(x)
 
 

@@ -144,6 +144,22 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
 - **La fundamental no se toca**: seno de 50 Hz, solo armónicos 24 dB/oct con +12 dB: la fundamental cambia +0.07 dB;
   armónicos 2º −28, 3º −22 dB. Con 808 reales (F#1 y A1) y el preset "808 - que se oiga en el celular": +5.6 dB por
   encima de 150 Hz (lo que suena en un celular), +0.09 dB bajo 80 Hz.
+- **Aliasing** (tono de 7019 Hz a −6 dBFS, energía que no es armónico entre 20 Hz y 20 kHz, bajo la fundamental):
+
+  | Tipo | +9 dB sin OS | +9 dB 4x | +18 dB 8x |
+  |---|---|---|---|
+  | Suave | −35.8 | −120.5 | −91.4 |
+  | Cinta | −32.0 | −113.7 | −91.0 |
+  | Válvula | −27.2 | −103.0 | −90.4 |
+  | Duro | −39.3 | −106.9 | −87.7 |
+  | Overdrive | −28.0 | −88.4 | −83.1 |
+  | Fuzz | −26.2 | −94.9 | −82.4 |
+  | Foldback | −52.1 | −124.3 | −79.0 |
+
+  El rectificado del fuzz con una curva de 0.1 de ancho plegaba a −69 dB aun a 8x; con 0.3 baja a −95 / −82 dB y el
+  carácter casi no cambia (2º armónico −27 → −28 dB). En música (premaster de Nube baja, duro +12 dB) contra el mismo
+  algoritmo a 32x: aliasing −81 dB bajo la señal sin oversampling, −127 dB con 4x.
+- **Presets** con música: picos de −20 a −11 dBFS y volumen entre −1.7 y +2 LUFS de la entrada (con la compensación).
 - Latencia compensada con y sin oversampling y con 4 bandas a 8x (la ráfaga empieza en la muestra 48000 exacta); mezcla
   0 = entrada exacta (−300 dB).
 - `tests/run.sh perf`: CPU (10 instancias, 60 s): 1 banda 4x 5.5 %, 1 banda duro con 3 etapas 8x 22 %, 4 bandas 4x 26 %,

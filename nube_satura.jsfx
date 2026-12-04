@@ -118,7 +118,8 @@ function bsl(b, k) ( 11 + 13 * b + k );   // numero de slider de la banda b, cam
 // 2 valvula: la de cinta corrida (asimetrica: armonicos pares desde poco nivel, satura antes del lado positivo)
 // 3 duro: x / (1 + x^6)^(1/6), recorte casi duro pero sin esquina (la esquina aliasea aunque haya oversampling)
 // 4 overdrive: recorte asimetrico tipo pedal: arriba x / (1 + x^4)^(1/4) hasta 1, abajo 0.6 tanh(x / 0.6)
-// 5 fuzz: recorte casi duro (orden 8) mas un rectificado suave (octava arriba, sin esquina en el cero)
+// 5 fuzz: recorte casi duro (orden 8) mas un rectificado suave (octava arriba; la curva del rectificado tiene 0.3 de ancho:
+//   con 0.1 plegaba a -69 dB aun a 8x)
 // 6 foldback: sin(x): desde pi/2 la onda se dobla hacia adentro (armonicos raros; con mucho empuje, aliasing a proposito)
 VC = 0.35; VA = VC / sqrt(1 + VC * VC); VG = (1 + VC * VC) ^ 1.5;
 function shp(x) local(e a)
@@ -129,7 +130,7 @@ function shp(x) local(e a)
   ty == 3 ? ( a = x * x; x / (1 + a * a * a) ^ (1 / 6) ) :
   ty == 4 ? ( x >= 0 ? ( a = x * x; x / sqrt(sqrt(1 + a * a)) ) :
               ( a = x / 0.6; a < -20 ? -0.6 : ( e = exp(2 * a); 0.6 * (e - 1) / (e + 1) ) ) ) :
-  ty == 5 ? ( a = x * x; a = x / sqrt(sqrt(sqrt(1 + (a * a) * (a * a)))); a + 0.35 * (sqrt(a * a + 0.01) - 0.1) ) :
+  ty == 5 ? ( a = x * x; a = x / sqrt(sqrt(sqrt(1 + (a * a) * (a * a)))); a + 0.35 * (sqrt(a * a + 0.09) - 0.3) ) :
   sin(x);
 );
 // la curva elegida, 1 a 3 pasadas (cada pasada con la asimetria)
@@ -143,7 +144,7 @@ function shp_ui(t, x) local(ue ua)
   t == 3 ? ( ua = x * x; x / (1 + ua * ua * ua) ^ (1 / 6) ) :
   t == 4 ? ( x >= 0 ? ( ua = x * x; x / sqrt(sqrt(1 + ua * ua)) ) :
              ( ua = x / 0.6; ua < -20 ? -0.6 : ( ue = exp(2 * ua); 0.6 * (ue - 1) / (ue + 1) ) ) ) :
-  t == 5 ? ( ua = x * x; ua = x / sqrt(sqrt(sqrt(1 + (ua * ua) * (ua * ua)))); ua + 0.35 * (sqrt(ua * ua + 0.01) - 0.1) ) :
+  t == 5 ? ( ua = x * x; ua = x / sqrt(sqrt(sqrt(1 + (ua * ua) * (ua * ua)))); ua + 0.35 * (sqrt(ua * ua + 0.09) - 0.3) ) :
   sin(x);
 );
 function chain_ui(t, u, bi, st) local(uf) ( uf = shp_ui(t, bi); loop(st, u = shp_ui(t, u + bi) - uf; ); u; );

@@ -88,7 +88,8 @@ if has("null_bypass4"):
     # el render ya coincide con el modelo; la respuesta exacta de los cruces sale del modelo con un impulso (con musica
     # de 8 s la estimacion espectral tiene mas error que lo que se quiere medir)
     imp = np.zeros((1 << 16, 2)); imp[0] = 1
-    H = np.abs(np.fft.rfft(model(imp, {**PARAMS["null_bypass4"], 5: 0})[:, 0]))
+    byp = {1: 4, 2: 120, 3: 1000, 4: 6000, 5: 0, **{11 + 13 * b + 12: 1 for b in range(4)}}   # las 4 bandas en bypass
+    H = np.abs(np.fft.rfft(model(imp, byp)[:, 0]))
     inrange("4 bandas en bypass: respuesta plana (desvio maximo dB, todo el espectro)", np.max(np.abs(db(H[1:]))), 0, 0.001)
 x = sig("s50_m6")
 if has("fund_24"):
