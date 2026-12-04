@@ -78,16 +78,11 @@ options:gfx_hz=60 no_meter
 gfx_ext_retina = 1;
 
 // ---------------------------------------------------------------- memoria
-upc = 0;                             // subir: (L-1) fases x 24 coef. (hasta 168)
-dnc = 200;                           // filtro completo: 24 L + 1 coef. (hasta 193)
-os_dk = 400; os_dh = 500;            // bajar: coef. no nulos de la mitad (el filtro es simetrico)
-OSLAT = 24;
 NH = 1000; histIn = 3000; histOut = 4000; histAdd = 5000;
 hitmem = 6000; kl = 7100;
-// por banda (b = 0..3): oversampling en BB(b) = 10000 + 1500 b: historial de entrada L/R (32, escrito dos veces),
-// residuo L/R (256, escrito dos veces), retrasos de 24 (anillos de 32) de la senal empujada y de la seca
+// por banda (b = 0..3): oversampling en BB(b) = 10000 + 1500 b: los anillos de cada etapa por canal (ver os_step) y
+// los retrasos de 33 (anillos de 64) de la senal empujada y de la seca
 BOS = 10000; BOSW = 1500;
-O_XHL = 0; O_XHR = 64; O_CBL = 128; O_CBR = 640; O_DVL = 1152; O_DVR = 1184; O_DXL = 1216; O_DXR = 1248; O_N = 1280;
 // parametros y filtros por banda en BP(b) = 20000 + 200 b
 BPM = 20000; BPW = 200;
 P_GIN = 0; P_POST = 1; P_TY = 2; P_BIAS = 3; P_FB = 4; P_DC = 5; P_STG = 6; P_MIX = 7; P_VOL = 8; P_HARM = 9; P_HG = 10;
@@ -176,157 +171,249 @@ function setbellm(c, f, g) local(w cs al A a0)
   c[0] = (1 + al * A) / a0; c[1] = -2 * cs / a0; c[2] = (1 - al * A) / a0; c[3] = c[1]; c[4] = (1 - al / A) / a0; );
 
 // ---------------------------------------------------------------- oversampling 4x / 8x
-// Sinc con ventana de Kaiser (beta 6.2), 24 L + 1 coeficientes: plano hasta 20 kHz, -64 dB desde 28 kHz (a 48 kHz).
-// Latencia 24 muestras con los dos factores. Generaliza el de Nube Clip. Cada banda tiene su historial.
-function bessel0(x) local(s t k)
-( s = 1; t = 1; k = 1; while (t > 0.000000000001 * s) ( t *= (x / (2 * k)) ^ 2; s += t; k += 1; ); s; );
-function os_design(L) local(k n w sum p j ps i NT)
+// ---- oversampling: generado por tests/gen_os.py (no editar a mano) ----
+// Etapas de 2x con filtros de medio-banda de fase lineal (Kaiser; 96 kHz N=51: plano hasta 20 kHz y -64 dB desde
+// 28 kHz; 192 / 384 kHz N=23 / N=15). Sube v a L x, pasa cada muestra por la curva y deja en os_dL/os_dR el residuo
+// (v - curva(v)) ya filtrado y bajado; la salida es v retrasado OSLAT - residuo. La parte lineal pasa intacta y todo lo
+// que la curva genera queda limitado a 20 kHz antes de volver a 48 kHz. Latencia 33 con 4x y con 8x.
+OSLAT = 33;
+O_A = 0; O_B = 64; O_C = 128; O_D = 192; O_E = 320; O_F = 448; O_CH = 576;
+O_DVL = 1152; O_DVR = 1216; O_DXL = 1280; O_DXR = 1344; O_N = 1408;
+OSU = 21400;                         // las L muestras subidas de cada canal (8 + 8)
+function os_step(vL, vR, B) local(bL bR p i t r y0 y1 z0 z1 z2 z3)
 (
-  OSL = L; CEN = 12 * L; NT = 2 * CEN + 1;
-  sum = 0; k = 0;
-  loop(NT,
-    n = k - CEN; w = bessel0(6.2 * sqrt(max(0, 1 - (n / CEN) ^ 2))) / bessel0(6.2);
-    // los coef. a multiplos de L del centro son ceros del sinc: se dejan en cero exacto
-    dnc[k] = n == 0 ? w / L : (n % L) == 0 ? 0 : sin($pi * n / L) / ($pi * n) * w; sum += dnc[k]; k += 1;
-  );
-  k = 0; loop(NT, dnc[k] /= sum; k += 1; );
-  // subir: la fase 0 es la muestra misma (retrasada 12); las fases 1..L-1 tienen 24 coef., cada una con ganancia 1
-  p = 1;
-  loop(L - 1,
-    ps = 0; j = 0; loop(24, upc[(p - 1) * 24 + j] = dnc[L * j + p]; ps += dnc[L * j + p]; j += 1; );
-    j = 0; loop(24, upc[(p - 1) * 24 + j] /= ps; j += 1; );
-    p += 1;
-  );
-  // bajar: k y 2 CEN - k comparten coeficiente; solo los no nulos
-  i = 0; k = 0;
-  loop(CEN, (k % L) != 0 ? ( os_dk[i] = k; os_dh[i] = dnc[k]; i += 1; ); k += 1; );
-  ND = i; dhc = dnc[CEN];
-);
-// residuo de una muestra a la frecuencia alta: lo que la curva le quita (o le agrega) a la senal
-function os_put(u, cb, pos) local(r) ( r = u - chain(u); cb[pos] = r; cb[pos + 256] = r; );
-// ---- os_step: generado por tests/gen_os.py (no editar a mano) ----
-// Un paso a la frecuencia original (L y R juntos) para la banda con bloque B. Sube v a L x (fases 1..L-1 con 24
-// coeficientes; la fase 0 es la muestra retrasada 12), pasa cada muestra por la curva y deja en os_dL/os_dR el residuo
-// (v - curva(v)) ya filtrado y bajado; la salida es v retrasado - residuo. La parte lineal pasa intacta y todo lo que
-// la curva genera queda limitado a 20 kHz antes de volver a 48 kHz.
-function os_step(vL, vR, B) local(xhL xhR cbL cbR aL aR pL pR i p cp)
-(
-  xhL = B + O_XHL; xhR = B + O_XHR; cbL = B + O_CBL; cbR = B + O_CBR;
-  xhL[xw] = vL; xhL[xw + 32] = vL; xhR[xw] = vR; xhR[xw + 32] = vR;
-  pL = xhL + xw + 32; pR = xhR + xw + 32;
-  i = cw & 255;
-  os_put(pL[-12], cbL, i); os_put(pR[-12], cbR, i);
-  p = 1; cp = upc;
-  loop(OSL - 1,
-    aL = cp[0] * pL[0] + cp[1] * pL[-1] + cp[2] * pL[-2] + cp[3] * pL[-3] + cp[4] * pL[-4] + cp[5] * pL[-5]
-       + cp[6] * pL[-6] + cp[7] * pL[-7] + cp[8] * pL[-8] + cp[9] * pL[-9] + cp[10] * pL[-10] + cp[11] * pL[-11]
-       + cp[12] * pL[-12] + cp[13] * pL[-13] + cp[14] * pL[-14] + cp[15] * pL[-15] + cp[16] * pL[-16]
-       + cp[17] * pL[-17] + cp[18] * pL[-18] + cp[19] * pL[-19] + cp[20] * pL[-20] + cp[21] * pL[-21]
-       + cp[22] * pL[-22] + cp[23] * pL[-23];
-    aR = cp[0] * pR[0] + cp[1] * pR[-1] + cp[2] * pR[-2] + cp[3] * pR[-3] + cp[4] * pR[-4] + cp[5] * pR[-5]
-       + cp[6] * pR[-6] + cp[7] * pR[-7] + cp[8] * pR[-8] + cp[9] * pR[-9] + cp[10] * pR[-10] + cp[11] * pR[-11]
-       + cp[12] * pR[-12] + cp[13] * pR[-13] + cp[14] * pR[-14] + cp[15] * pR[-15] + cp[16] * pR[-16]
-       + cp[17] * pR[-17] + cp[18] * pR[-18] + cp[19] * pR[-19] + cp[20] * pR[-20] + cp[21] * pR[-21]
-       + cp[22] * pR[-22] + cp[23] * pR[-23];
-    i = (cw + p) & 255; os_put(aL, cbL, i); os_put(aR, cbR, i);
-    p += 1; cp += 24;
-  );
-  pL = cbL + (cw & 255) + 256; pR = cbR + (cw & 255) + 256;
-  OSL == 4 ? (
-    os_dL = dhc * pL[-48] + os_dh[0] * (pL[-1] + pL[-95]) + os_dh[1] * (pL[-2] + pL[-94])
-       + os_dh[2] * (pL[-3] + pL[-93]) + os_dh[3] * (pL[-5] + pL[-91]) + os_dh[4] * (pL[-6] + pL[-90])
-       + os_dh[5] * (pL[-7] + pL[-89]) + os_dh[6] * (pL[-9] + pL[-87]) + os_dh[7] * (pL[-10] + pL[-86])
-       + os_dh[8] * (pL[-11] + pL[-85]) + os_dh[9] * (pL[-13] + pL[-83]) + os_dh[10] * (pL[-14] + pL[-82])
-       + os_dh[11] * (pL[-15] + pL[-81]) + os_dh[12] * (pL[-17] + pL[-79]) + os_dh[13] * (pL[-18] + pL[-78])
-       + os_dh[14] * (pL[-19] + pL[-77]) + os_dh[15] * (pL[-21] + pL[-75]) + os_dh[16] * (pL[-22] + pL[-74])
-       + os_dh[17] * (pL[-23] + pL[-73]) + os_dh[18] * (pL[-25] + pL[-71]) + os_dh[19] * (pL[-26] + pL[-70])
-       + os_dh[20] * (pL[-27] + pL[-69]) + os_dh[21] * (pL[-29] + pL[-67]) + os_dh[22] * (pL[-30] + pL[-66]);
-    os_dL = os_dL + os_dh[23] * (pL[-31] + pL[-65]) + os_dh[24] * (pL[-33] + pL[-63])
-       + os_dh[25] * (pL[-34] + pL[-62]) + os_dh[26] * (pL[-35] + pL[-61]) + os_dh[27] * (pL[-37] + pL[-59])
-       + os_dh[28] * (pL[-38] + pL[-58]) + os_dh[29] * (pL[-39] + pL[-57]) + os_dh[30] * (pL[-41] + pL[-55])
-       + os_dh[31] * (pL[-42] + pL[-54]) + os_dh[32] * (pL[-43] + pL[-53]) + os_dh[33] * (pL[-45] + pL[-51])
-       + os_dh[34] * (pL[-46] + pL[-50]) + os_dh[35] * (pL[-47] + pL[-49]);
-    os_dR = dhc * pR[-48] + os_dh[0] * (pR[-1] + pR[-95]) + os_dh[1] * (pR[-2] + pR[-94])
-       + os_dh[2] * (pR[-3] + pR[-93]) + os_dh[3] * (pR[-5] + pR[-91]) + os_dh[4] * (pR[-6] + pR[-90])
-       + os_dh[5] * (pR[-7] + pR[-89]) + os_dh[6] * (pR[-9] + pR[-87]) + os_dh[7] * (pR[-10] + pR[-86])
-       + os_dh[8] * (pR[-11] + pR[-85]) + os_dh[9] * (pR[-13] + pR[-83]) + os_dh[10] * (pR[-14] + pR[-82])
-       + os_dh[11] * (pR[-15] + pR[-81]) + os_dh[12] * (pR[-17] + pR[-79]) + os_dh[13] * (pR[-18] + pR[-78])
-       + os_dh[14] * (pR[-19] + pR[-77]) + os_dh[15] * (pR[-21] + pR[-75]) + os_dh[16] * (pR[-22] + pR[-74])
-       + os_dh[17] * (pR[-23] + pR[-73]) + os_dh[18] * (pR[-25] + pR[-71]) + os_dh[19] * (pR[-26] + pR[-70])
-       + os_dh[20] * (pR[-27] + pR[-69]) + os_dh[21] * (pR[-29] + pR[-67]) + os_dh[22] * (pR[-30] + pR[-66]);
-    os_dR = os_dR + os_dh[23] * (pR[-31] + pR[-65]) + os_dh[24] * (pR[-33] + pR[-63])
-       + os_dh[25] * (pR[-34] + pR[-62]) + os_dh[26] * (pR[-35] + pR[-61]) + os_dh[27] * (pR[-37] + pR[-59])
-       + os_dh[28] * (pR[-38] + pR[-58]) + os_dh[29] * (pR[-39] + pR[-57]) + os_dh[30] * (pR[-41] + pR[-55])
-       + os_dh[31] * (pR[-42] + pR[-54]) + os_dh[32] * (pR[-43] + pR[-53]) + os_dh[33] * (pR[-45] + pR[-51])
-       + os_dh[34] * (pR[-46] + pR[-50]) + os_dh[35] * (pR[-47] + pR[-49]);
+  bL = B; bR = B + O_CH;
+  os == 1 ? (
+    // canal L: subida
+    i = cw & 31; p = bL + O_A + i; p[0] = vL; p[32] = vL; p += 32;
+    y0 = 0.6336839434120785 * (p[-12] + p[-13]) + -0.20353516851119477 * (p[-11] + p[-14])
+      + 0.11331326210665135 * (p[-10] + p[-15]) + -0.07221809022222624 * (p[-9] + p[-16])
+      + 0.04808691134585602 * (p[-8] + p[-17]) + -0.03220941655869654 * (p[-7] + p[-18])
+      + 0.02123249172095227 * (p[-6] + p[-19]) + -0.013544626378513771 * (p[-5] + p[-20])
+      + 0.008220967288799426 * (p[-4] + p[-21]) + -0.004645612386934042 * (p[-3] + p[-22])
+      + 0.002360956454067318 * (p[-2] + p[-23]) + -0.001005366398054128 * (p[-1] + p[-24])
+      + 0.00028786280724864505 * (p[0] + p[-25]);
+    y1 = p[-12];
+    i = (2 * cw + 0) & 31; p = bL + O_B + i; p[0] = y0; p[32] = y0; p += 32;
+    OSU[0] = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7])
+      + 0.07261584200942878 * (p[-3] + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1]
+      + p[-10]) + -0.001130968481003716 * (p[0] + p[-11]);
+    OSU[1] = p[-5];
+    i = (2 * cw + 1) & 31; p = bL + O_B + i; p[0] = y1; p[32] = y1; p += 32;
+    OSU[2] = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7])
+      + 0.07261584200942878 * (p[-3] + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1]
+      + p[-10]) + -0.001130968481003716 * (p[0] + p[-11]);
+    OSU[3] = p[-5];
+    // canal R: subida
+    i = cw & 31; p = bR + O_A + i; p[0] = vR; p[32] = vR; p += 32;
+    y0 = 0.6336839434120785 * (p[-12] + p[-13]) + -0.20353516851119477 * (p[-11] + p[-14])
+      + 0.11331326210665135 * (p[-10] + p[-15]) + -0.07221809022222624 * (p[-9] + p[-16])
+      + 0.04808691134585602 * (p[-8] + p[-17]) + -0.03220941655869654 * (p[-7] + p[-18])
+      + 0.02123249172095227 * (p[-6] + p[-19]) + -0.013544626378513771 * (p[-5] + p[-20])
+      + 0.008220967288799426 * (p[-4] + p[-21]) + -0.004645612386934042 * (p[-3] + p[-22])
+      + 0.002360956454067318 * (p[-2] + p[-23]) + -0.001005366398054128 * (p[-1] + p[-24])
+      + 0.00028786280724864505 * (p[0] + p[-25]);
+    y1 = p[-12];
+    i = (2 * cw + 0) & 31; p = bR + O_B + i; p[0] = y0; p[32] = y0; p += 32;
+    OSU[8] = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7])
+      + 0.07261584200942878 * (p[-3] + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1]
+      + p[-10]) + -0.001130968481003716 * (p[0] + p[-11]);
+    OSU[9] = p[-5];
+    i = (2 * cw + 1) & 31; p = bR + O_B + i; p[0] = y1; p[32] = y1; p += 32;
+    OSU[10] = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7])
+      + 0.07261584200942878 * (p[-3] + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1]
+      + p[-10]) + -0.001130968481003716 * (p[0] + p[-11]);
+    OSU[11] = p[-5];
+    // la curva: residuo r = u - curva(u) de las L muestras (un solo lugar en el codigo)
+    t = 0; loop(4,
+      i = (4 * cw + t) & 63;
+      r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;
+      r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;
+      t += 1;
+    );
+    // canal L: bajada (el residuo va retrasado 10 muestras a 192 kHz)
+    p = bL + O_D + ((4 * cw + 3) & 63) + 64;
+    t = 0.5 * p[-24] + 0.3115664217662218 * (p[-23] + p[-25]) + -0.08724790069172289 * (p[-21] + p[-27])
+      + 0.03630792100471439 * (p[-19] + p[-29]) + -0.014188754637055151 * (p[-17] + p[-31])
+      + 0.004234013184596165 * (p[-15] + p[-33]) + -0.000565484240501858 * (p[-13] + p[-35]);
+    i = (2 * cw + 0) & 63; bL[O_F + i] = t; bL[O_F + i + 64] = t;
+    t = 0.5 * p[-22] + 0.3115664217662218 * (p[-21] + p[-23]) + -0.08724790069172289 * (p[-19] + p[-25])
+      + 0.03630792100471439 * (p[-17] + p[-27]) + -0.014188754637055151 * (p[-15] + p[-29])
+      + 0.004234013184596165 * (p[-13] + p[-31]) + -0.000565484240501858 * (p[-11] + p[-33]);
+    i = (2 * cw + 1) & 63; bL[O_F + i] = t; bL[O_F + i + 64] = t;
+    p = bL + O_F + ((2 * cw + 1) & 63) + 64;
+    os_dL = 0.5 * p[-26] + 0.3168419717060392 * (p[-25] + p[-27]) + -0.10176758425559738 * (p[-23] + p[-29])
+      + 0.056656631053325676 * (p[-21] + p[-31]) + -0.03610904511111312 * (p[-19] + p[-33])
+      + 0.02404345567292801 * (p[-17] + p[-35]) + -0.01610470827934827 * (p[-15] + p[-37])
+      + 0.010616245860476135 * (p[-13] + p[-39]) + -0.006772313189256886 * (p[-11] + p[-41])
+      + 0.004110483644399713 * (p[-9] + p[-43]) + -0.002322806193467021 * (p[-7] + p[-45])
+      + 0.001180478227033659 * (p[-5] + p[-47]) + -0.000502683199027064 * (p[-3] + p[-49])
+      + 0.00014393140362432252 * (p[-1] + p[-51]);
+    // canal R: bajada (el residuo va retrasado 10 muestras a 192 kHz)
+    p = bR + O_D + ((4 * cw + 3) & 63) + 64;
+    t = 0.5 * p[-24] + 0.3115664217662218 * (p[-23] + p[-25]) + -0.08724790069172289 * (p[-21] + p[-27])
+      + 0.03630792100471439 * (p[-19] + p[-29]) + -0.014188754637055151 * (p[-17] + p[-31])
+      + 0.004234013184596165 * (p[-15] + p[-33]) + -0.000565484240501858 * (p[-13] + p[-35]);
+    i = (2 * cw + 0) & 63; bR[O_F + i] = t; bR[O_F + i + 64] = t;
+    t = 0.5 * p[-22] + 0.3115664217662218 * (p[-21] + p[-23]) + -0.08724790069172289 * (p[-19] + p[-25])
+      + 0.03630792100471439 * (p[-17] + p[-27]) + -0.014188754637055151 * (p[-15] + p[-29])
+      + 0.004234013184596165 * (p[-13] + p[-31]) + -0.000565484240501858 * (p[-11] + p[-33]);
+    i = (2 * cw + 1) & 63; bR[O_F + i] = t; bR[O_F + i + 64] = t;
+    p = bR + O_F + ((2 * cw + 1) & 63) + 64;
+    os_dR = 0.5 * p[-26] + 0.3168419717060392 * (p[-25] + p[-27]) + -0.10176758425559738 * (p[-23] + p[-29])
+      + 0.056656631053325676 * (p[-21] + p[-31]) + -0.03610904511111312 * (p[-19] + p[-33])
+      + 0.02404345567292801 * (p[-17] + p[-35]) + -0.01610470827934827 * (p[-15] + p[-37])
+      + 0.010616245860476135 * (p[-13] + p[-39]) + -0.006772313189256886 * (p[-11] + p[-41])
+      + 0.004110483644399713 * (p[-9] + p[-43]) + -0.002322806193467021 * (p[-7] + p[-45])
+      + 0.001180478227033659 * (p[-5] + p[-47]) + -0.000502683199027064 * (p[-3] + p[-49])
+      + 0.00014393140362432252 * (p[-1] + p[-51]);
   ) : (
-    os_dL = dhc * pL[-96] + os_dh[0] * (pL[-1] + pL[-191]) + os_dh[1] * (pL[-2] + pL[-190])
-       + os_dh[2] * (pL[-3] + pL[-189]) + os_dh[3] * (pL[-4] + pL[-188]) + os_dh[4] * (pL[-5] + pL[-187])
-       + os_dh[5] * (pL[-6] + pL[-186]) + os_dh[6] * (pL[-7] + pL[-185]) + os_dh[7] * (pL[-9] + pL[-183])
-       + os_dh[8] * (pL[-10] + pL[-182]) + os_dh[9] * (pL[-11] + pL[-181]) + os_dh[10] * (pL[-12] + pL[-180])
-       + os_dh[11] * (pL[-13] + pL[-179]) + os_dh[12] * (pL[-14] + pL[-178]) + os_dh[13] * (pL[-15] + pL[-177])
-       + os_dh[14] * (pL[-17] + pL[-175]) + os_dh[15] * (pL[-18] + pL[-174]) + os_dh[16] * (pL[-19] + pL[-173])
-       + os_dh[17] * (pL[-20] + pL[-172]) + os_dh[18] * (pL[-21] + pL[-171]) + os_dh[19] * (pL[-22] + pL[-170])
-       + os_dh[20] * (pL[-23] + pL[-169]) + os_dh[21] * (pL[-25] + pL[-167]) + os_dh[22] * (pL[-26] + pL[-166]);
-    os_dL = os_dL + os_dh[23] * (pL[-27] + pL[-165]) + os_dh[24] * (pL[-28] + pL[-164])
-       + os_dh[25] * (pL[-29] + pL[-163]) + os_dh[26] * (pL[-30] + pL[-162]) + os_dh[27] * (pL[-31] + pL[-161])
-       + os_dh[28] * (pL[-33] + pL[-159]) + os_dh[29] * (pL[-34] + pL[-158]) + os_dh[30] * (pL[-35] + pL[-157])
-       + os_dh[31] * (pL[-36] + pL[-156]) + os_dh[32] * (pL[-37] + pL[-155]) + os_dh[33] * (pL[-38] + pL[-154])
-       + os_dh[34] * (pL[-39] + pL[-153]) + os_dh[35] * (pL[-41] + pL[-151]) + os_dh[36] * (pL[-42] + pL[-150])
-       + os_dh[37] * (pL[-43] + pL[-149]) + os_dh[38] * (pL[-44] + pL[-148]) + os_dh[39] * (pL[-45] + pL[-147])
-       + os_dh[40] * (pL[-46] + pL[-146]) + os_dh[41] * (pL[-47] + pL[-145]) + os_dh[42] * (pL[-49] + pL[-143])
-       + os_dh[43] * (pL[-50] + pL[-142]) + os_dh[44] * (pL[-51] + pL[-141]) + os_dh[45] * (pL[-52] + pL[-140])
-       + os_dh[46] * (pL[-53] + pL[-139]);
-    os_dL = os_dL + os_dh[47] * (pL[-54] + pL[-138]) + os_dh[48] * (pL[-55] + pL[-137])
-       + os_dh[49] * (pL[-57] + pL[-135]) + os_dh[50] * (pL[-58] + pL[-134]) + os_dh[51] * (pL[-59] + pL[-133])
-       + os_dh[52] * (pL[-60] + pL[-132]) + os_dh[53] * (pL[-61] + pL[-131]) + os_dh[54] * (pL[-62] + pL[-130])
-       + os_dh[55] * (pL[-63] + pL[-129]) + os_dh[56] * (pL[-65] + pL[-127]) + os_dh[57] * (pL[-66] + pL[-126])
-       + os_dh[58] * (pL[-67] + pL[-125]) + os_dh[59] * (pL[-68] + pL[-124]) + os_dh[60] * (pL[-69] + pL[-123])
-       + os_dh[61] * (pL[-70] + pL[-122]) + os_dh[62] * (pL[-71] + pL[-121]) + os_dh[63] * (pL[-73] + pL[-119])
-       + os_dh[64] * (pL[-74] + pL[-118]) + os_dh[65] * (pL[-75] + pL[-117]) + os_dh[66] * (pL[-76] + pL[-116])
-       + os_dh[67] * (pL[-77] + pL[-115]) + os_dh[68] * (pL[-78] + pL[-114]) + os_dh[69] * (pL[-79] + pL[-113])
-       + os_dh[70] * (pL[-81] + pL[-111]);
-    os_dL = os_dL + os_dh[71] * (pL[-82] + pL[-110]) + os_dh[72] * (pL[-83] + pL[-109])
-       + os_dh[73] * (pL[-84] + pL[-108]) + os_dh[74] * (pL[-85] + pL[-107]) + os_dh[75] * (pL[-86] + pL[-106])
-       + os_dh[76] * (pL[-87] + pL[-105]) + os_dh[77] * (pL[-89] + pL[-103]) + os_dh[78] * (pL[-90] + pL[-102])
-       + os_dh[79] * (pL[-91] + pL[-101]) + os_dh[80] * (pL[-92] + pL[-100]) + os_dh[81] * (pL[-93] + pL[-99])
-       + os_dh[82] * (pL[-94] + pL[-98]) + os_dh[83] * (pL[-95] + pL[-97]);
-    os_dR = dhc * pR[-96] + os_dh[0] * (pR[-1] + pR[-191]) + os_dh[1] * (pR[-2] + pR[-190])
-       + os_dh[2] * (pR[-3] + pR[-189]) + os_dh[3] * (pR[-4] + pR[-188]) + os_dh[4] * (pR[-5] + pR[-187])
-       + os_dh[5] * (pR[-6] + pR[-186]) + os_dh[6] * (pR[-7] + pR[-185]) + os_dh[7] * (pR[-9] + pR[-183])
-       + os_dh[8] * (pR[-10] + pR[-182]) + os_dh[9] * (pR[-11] + pR[-181]) + os_dh[10] * (pR[-12] + pR[-180])
-       + os_dh[11] * (pR[-13] + pR[-179]) + os_dh[12] * (pR[-14] + pR[-178]) + os_dh[13] * (pR[-15] + pR[-177])
-       + os_dh[14] * (pR[-17] + pR[-175]) + os_dh[15] * (pR[-18] + pR[-174]) + os_dh[16] * (pR[-19] + pR[-173])
-       + os_dh[17] * (pR[-20] + pR[-172]) + os_dh[18] * (pR[-21] + pR[-171]) + os_dh[19] * (pR[-22] + pR[-170])
-       + os_dh[20] * (pR[-23] + pR[-169]) + os_dh[21] * (pR[-25] + pR[-167]) + os_dh[22] * (pR[-26] + pR[-166]);
-    os_dR = os_dR + os_dh[23] * (pR[-27] + pR[-165]) + os_dh[24] * (pR[-28] + pR[-164])
-       + os_dh[25] * (pR[-29] + pR[-163]) + os_dh[26] * (pR[-30] + pR[-162]) + os_dh[27] * (pR[-31] + pR[-161])
-       + os_dh[28] * (pR[-33] + pR[-159]) + os_dh[29] * (pR[-34] + pR[-158]) + os_dh[30] * (pR[-35] + pR[-157])
-       + os_dh[31] * (pR[-36] + pR[-156]) + os_dh[32] * (pR[-37] + pR[-155]) + os_dh[33] * (pR[-38] + pR[-154])
-       + os_dh[34] * (pR[-39] + pR[-153]) + os_dh[35] * (pR[-41] + pR[-151]) + os_dh[36] * (pR[-42] + pR[-150])
-       + os_dh[37] * (pR[-43] + pR[-149]) + os_dh[38] * (pR[-44] + pR[-148]) + os_dh[39] * (pR[-45] + pR[-147])
-       + os_dh[40] * (pR[-46] + pR[-146]) + os_dh[41] * (pR[-47] + pR[-145]) + os_dh[42] * (pR[-49] + pR[-143])
-       + os_dh[43] * (pR[-50] + pR[-142]) + os_dh[44] * (pR[-51] + pR[-141]) + os_dh[45] * (pR[-52] + pR[-140])
-       + os_dh[46] * (pR[-53] + pR[-139]);
-    os_dR = os_dR + os_dh[47] * (pR[-54] + pR[-138]) + os_dh[48] * (pR[-55] + pR[-137])
-       + os_dh[49] * (pR[-57] + pR[-135]) + os_dh[50] * (pR[-58] + pR[-134]) + os_dh[51] * (pR[-59] + pR[-133])
-       + os_dh[52] * (pR[-60] + pR[-132]) + os_dh[53] * (pR[-61] + pR[-131]) + os_dh[54] * (pR[-62] + pR[-130])
-       + os_dh[55] * (pR[-63] + pR[-129]) + os_dh[56] * (pR[-65] + pR[-127]) + os_dh[57] * (pR[-66] + pR[-126])
-       + os_dh[58] * (pR[-67] + pR[-125]) + os_dh[59] * (pR[-68] + pR[-124]) + os_dh[60] * (pR[-69] + pR[-123])
-       + os_dh[61] * (pR[-70] + pR[-122]) + os_dh[62] * (pR[-71] + pR[-121]) + os_dh[63] * (pR[-73] + pR[-119])
-       + os_dh[64] * (pR[-74] + pR[-118]) + os_dh[65] * (pR[-75] + pR[-117]) + os_dh[66] * (pR[-76] + pR[-116])
-       + os_dh[67] * (pR[-77] + pR[-115]) + os_dh[68] * (pR[-78] + pR[-114]) + os_dh[69] * (pR[-79] + pR[-113])
-       + os_dh[70] * (pR[-81] + pR[-111]);
-    os_dR = os_dR + os_dh[71] * (pR[-82] + pR[-110]) + os_dh[72] * (pR[-83] + pR[-109])
-       + os_dh[73] * (pR[-84] + pR[-108]) + os_dh[74] * (pR[-85] + pR[-107]) + os_dh[75] * (pR[-86] + pR[-106])
-       + os_dh[76] * (pR[-87] + pR[-105]) + os_dh[77] * (pR[-89] + pR[-103]) + os_dh[78] * (pR[-90] + pR[-102])
-       + os_dh[79] * (pR[-91] + pR[-101]) + os_dh[80] * (pR[-92] + pR[-100]) + os_dh[81] * (pR[-93] + pR[-99])
-       + os_dh[82] * (pR[-94] + pR[-98]) + os_dh[83] * (pR[-95] + pR[-97]);
+    // canal L: subida
+    i = cw & 31; p = bL + O_A + i; p[0] = vL; p[32] = vL; p += 32;
+    y0 = 0.6336839434120785 * (p[-12] + p[-13]) + -0.20353516851119477 * (p[-11] + p[-14])
+      + 0.11331326210665135 * (p[-10] + p[-15]) + -0.07221809022222624 * (p[-9] + p[-16])
+      + 0.04808691134585602 * (p[-8] + p[-17]) + -0.03220941655869654 * (p[-7] + p[-18])
+      + 0.02123249172095227 * (p[-6] + p[-19]) + -0.013544626378513771 * (p[-5] + p[-20])
+      + 0.008220967288799426 * (p[-4] + p[-21]) + -0.004645612386934042 * (p[-3] + p[-22])
+      + 0.002360956454067318 * (p[-2] + p[-23]) + -0.001005366398054128 * (p[-1] + p[-24])
+      + 0.00028786280724864505 * (p[0] + p[-25]);
+    y1 = p[-12];
+    i = (2 * cw + 0) & 31; p = bL + O_B + i; p[0] = y0; p[32] = y0; p += 32;
+    z0 = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7]) + 0.07261584200942878 * (p[-3]
+      + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1] + p[-10])
+      + -0.001130968481003716 * (p[0] + p[-11]);
+    z1 = p[-5];
+    i = (2 * cw + 1) & 31; p = bL + O_B + i; p[0] = y1; p[32] = y1; p += 32;
+    z2 = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7]) + 0.07261584200942878 * (p[-3]
+      + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1] + p[-10])
+      + -0.001130968481003716 * (p[0] + p[-11]);
+    z3 = p[-5];
+    i = (4 * cw + 0) & 31; p = bL + O_C + i; p[0] = z0; p[32] = z0; p += 32;
+    OSU[0] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[1] = p[-3];
+    i = (4 * cw + 1) & 31; p = bL + O_C + i; p[0] = z1; p[32] = z1; p += 32;
+    OSU[2] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[3] = p[-3];
+    i = (4 * cw + 2) & 31; p = bL + O_C + i; p[0] = z2; p[32] = z2; p += 32;
+    OSU[4] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[5] = p[-3];
+    i = (4 * cw + 3) & 31; p = bL + O_C + i; p[0] = z3; p[32] = z3; p += 32;
+    OSU[6] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[7] = p[-3];
+    // canal R: subida
+    i = cw & 31; p = bR + O_A + i; p[0] = vR; p[32] = vR; p += 32;
+    y0 = 0.6336839434120785 * (p[-12] + p[-13]) + -0.20353516851119477 * (p[-11] + p[-14])
+      + 0.11331326210665135 * (p[-10] + p[-15]) + -0.07221809022222624 * (p[-9] + p[-16])
+      + 0.04808691134585602 * (p[-8] + p[-17]) + -0.03220941655869654 * (p[-7] + p[-18])
+      + 0.02123249172095227 * (p[-6] + p[-19]) + -0.013544626378513771 * (p[-5] + p[-20])
+      + 0.008220967288799426 * (p[-4] + p[-21]) + -0.004645612386934042 * (p[-3] + p[-22])
+      + 0.002360956454067318 * (p[-2] + p[-23]) + -0.001005366398054128 * (p[-1] + p[-24])
+      + 0.00028786280724864505 * (p[0] + p[-25]);
+    y1 = p[-12];
+    i = (2 * cw + 0) & 31; p = bR + O_B + i; p[0] = y0; p[32] = y0; p += 32;
+    z0 = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7]) + 0.07261584200942878 * (p[-3]
+      + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1] + p[-10])
+      + -0.001130968481003716 * (p[0] + p[-11]);
+    z1 = p[-5];
+    i = (2 * cw + 1) & 31; p = bR + O_B + i; p[0] = y1; p[32] = y1; p += 32;
+    z2 = 0.6231328435324436 * (p[-5] + p[-6]) + -0.17449580138344578 * (p[-4] + p[-7]) + 0.07261584200942878 * (p[-3]
+      + p[-8]) + -0.028377509274110303 * (p[-2] + p[-9]) + 0.00846802636919233 * (p[-1] + p[-10])
+      + -0.001130968481003716 * (p[0] + p[-11]);
+    z3 = p[-5];
+    i = (4 * cw + 0) & 31; p = bR + O_C + i; p[0] = z0; p[32] = z0; p += 32;
+    OSU[8] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[9] = p[-3];
+    i = (4 * cw + 1) & 31; p = bR + O_C + i; p[0] = z1; p[32] = z1; p += 32;
+    OSU[10] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[11] = p[-3];
+    i = (4 * cw + 2) & 31; p = bR + O_C + i; p[0] = z2; p[32] = z2; p += 32;
+    OSU[12] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[13] = p[-3];
+    i = (4 * cw + 3) & 31; p = bR + O_C + i; p[0] = z3; p[32] = z3; p += 32;
+    OSU[14] = 0.6024997079312447 * (p[-3] + p[-4]) + -0.1267050607352424 * (p[-2] + p[-5])
+      + 0.02621961228150603 * (p[-1] + p[-6]) + -0.0014817659409676158 * (p[0] + p[-7]);
+    OSU[15] = p[-3];
+    // la curva: residuo r = u - curva(u) de las L muestras (un solo lugar en el codigo)
+    t = 0; loop(8,
+      i = (8 * cw + t) & 63;
+      r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;
+      r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;
+      t += 1;
+    );
+    // canal L: bajada (el residuo va retrasado 6 muestras a 384 kHz)
+    p = bL + O_D + ((8 * cw + 7) & 63) + 64;
+    t = 0.5 * p[-20] + 0.30124985396562237 * (p[-19] + p[-21]) + -0.0633525303676212 * (p[-17] + p[-23])
+      + 0.013109806140753015 * (p[-15] + p[-25]) + -0.0007408829704838079 * (p[-13] + p[-27]);
+    i = (4 * cw + 0) & 63; bL[O_E + i] = t; bL[O_E + i + 64] = t;
+    t = 0.5 * p[-18] + 0.30124985396562237 * (p[-17] + p[-19]) + -0.0633525303676212 * (p[-15] + p[-21])
+      + 0.013109806140753015 * (p[-13] + p[-23]) + -0.0007408829704838079 * (p[-11] + p[-25]);
+    i = (4 * cw + 1) & 63; bL[O_E + i] = t; bL[O_E + i + 64] = t;
+    t = 0.5 * p[-16] + 0.30124985396562237 * (p[-15] + p[-17]) + -0.0633525303676212 * (p[-13] + p[-19])
+      + 0.013109806140753015 * (p[-11] + p[-21]) + -0.0007408829704838079 * (p[-9] + p[-23]);
+    i = (4 * cw + 2) & 63; bL[O_E + i] = t; bL[O_E + i + 64] = t;
+    t = 0.5 * p[-14] + 0.30124985396562237 * (p[-13] + p[-15]) + -0.0633525303676212 * (p[-11] + p[-17])
+      + 0.013109806140753015 * (p[-9] + p[-19]) + -0.0007408829704838079 * (p[-7] + p[-21]);
+    i = (4 * cw + 3) & 63; bL[O_E + i] = t; bL[O_E + i + 64] = t;
+    p = bL + O_E + ((4 * cw + 3) & 63) + 64;
+    t = 0.5 * p[-14] + 0.3115664217662218 * (p[-13] + p[-15]) + -0.08724790069172289 * (p[-11] + p[-17])
+      + 0.03630792100471439 * (p[-9] + p[-19]) + -0.014188754637055151 * (p[-7] + p[-21])
+      + 0.004234013184596165 * (p[-5] + p[-23]) + -0.000565484240501858 * (p[-3] + p[-25]);
+    i = (2 * cw + 0) & 63; bL[O_F + i] = t; bL[O_F + i + 64] = t;
+    t = 0.5 * p[-12] + 0.3115664217662218 * (p[-11] + p[-13]) + -0.08724790069172289 * (p[-9] + p[-15])
+      + 0.03630792100471439 * (p[-7] + p[-17]) + -0.014188754637055151 * (p[-5] + p[-19])
+      + 0.004234013184596165 * (p[-3] + p[-21]) + -0.000565484240501858 * (p[-1] + p[-23]);
+    i = (2 * cw + 1) & 63; bL[O_F + i] = t; bL[O_F + i + 64] = t;
+    p = bL + O_F + ((2 * cw + 1) & 63) + 64;
+    os_dL = 0.5 * p[-26] + 0.3168419717060392 * (p[-25] + p[-27]) + -0.10176758425559738 * (p[-23] + p[-29])
+      + 0.056656631053325676 * (p[-21] + p[-31]) + -0.03610904511111312 * (p[-19] + p[-33])
+      + 0.02404345567292801 * (p[-17] + p[-35]) + -0.01610470827934827 * (p[-15] + p[-37])
+      + 0.010616245860476135 * (p[-13] + p[-39]) + -0.006772313189256886 * (p[-11] + p[-41])
+      + 0.004110483644399713 * (p[-9] + p[-43]) + -0.002322806193467021 * (p[-7] + p[-45])
+      + 0.001180478227033659 * (p[-5] + p[-47]) + -0.000502683199027064 * (p[-3] + p[-49])
+      + 0.00014393140362432252 * (p[-1] + p[-51]);
+    // canal R: bajada (el residuo va retrasado 6 muestras a 384 kHz)
+    p = bR + O_D + ((8 * cw + 7) & 63) + 64;
+    t = 0.5 * p[-20] + 0.30124985396562237 * (p[-19] + p[-21]) + -0.0633525303676212 * (p[-17] + p[-23])
+      + 0.013109806140753015 * (p[-15] + p[-25]) + -0.0007408829704838079 * (p[-13] + p[-27]);
+    i = (4 * cw + 0) & 63; bR[O_E + i] = t; bR[O_E + i + 64] = t;
+    t = 0.5 * p[-18] + 0.30124985396562237 * (p[-17] + p[-19]) + -0.0633525303676212 * (p[-15] + p[-21])
+      + 0.013109806140753015 * (p[-13] + p[-23]) + -0.0007408829704838079 * (p[-11] + p[-25]);
+    i = (4 * cw + 1) & 63; bR[O_E + i] = t; bR[O_E + i + 64] = t;
+    t = 0.5 * p[-16] + 0.30124985396562237 * (p[-15] + p[-17]) + -0.0633525303676212 * (p[-13] + p[-19])
+      + 0.013109806140753015 * (p[-11] + p[-21]) + -0.0007408829704838079 * (p[-9] + p[-23]);
+    i = (4 * cw + 2) & 63; bR[O_E + i] = t; bR[O_E + i + 64] = t;
+    t = 0.5 * p[-14] + 0.30124985396562237 * (p[-13] + p[-15]) + -0.0633525303676212 * (p[-11] + p[-17])
+      + 0.013109806140753015 * (p[-9] + p[-19]) + -0.0007408829704838079 * (p[-7] + p[-21]);
+    i = (4 * cw + 3) & 63; bR[O_E + i] = t; bR[O_E + i + 64] = t;
+    p = bR + O_E + ((4 * cw + 3) & 63) + 64;
+    t = 0.5 * p[-14] + 0.3115664217662218 * (p[-13] + p[-15]) + -0.08724790069172289 * (p[-11] + p[-17])
+      + 0.03630792100471439 * (p[-9] + p[-19]) + -0.014188754637055151 * (p[-7] + p[-21])
+      + 0.004234013184596165 * (p[-5] + p[-23]) + -0.000565484240501858 * (p[-3] + p[-25]);
+    i = (2 * cw + 0) & 63; bR[O_F + i] = t; bR[O_F + i + 64] = t;
+    t = 0.5 * p[-12] + 0.3115664217662218 * (p[-11] + p[-13]) + -0.08724790069172289 * (p[-9] + p[-15])
+      + 0.03630792100471439 * (p[-7] + p[-17]) + -0.014188754637055151 * (p[-5] + p[-19])
+      + 0.004234013184596165 * (p[-3] + p[-21]) + -0.000565484240501858 * (p[-1] + p[-23]);
+    i = (2 * cw + 1) & 63; bR[O_F + i] = t; bR[O_F + i + 64] = t;
+    p = bR + O_F + ((2 * cw + 1) & 63) + 64;
+    os_dR = 0.5 * p[-26] + 0.3168419717060392 * (p[-25] + p[-27]) + -0.10176758425559738 * (p[-23] + p[-29])
+      + 0.056656631053325676 * (p[-21] + p[-31]) + -0.03610904511111312 * (p[-19] + p[-33])
+      + 0.02404345567292801 * (p[-17] + p[-35]) + -0.01610470827934827 * (p[-15] + p[-37])
+      + 0.010616245860476135 * (p[-13] + p[-39]) + -0.006772313189256886 * (p[-11] + p[-41])
+      + 0.004110483644399713 * (p[-9] + p[-43]) + -0.002322806193467021 * (p[-7] + p[-45])
+      + 0.001180478227033659 * (p[-5] + p[-47]) + -0.000502683199027064 * (p[-3] + p[-49])
+      + 0.00014393140362432252 * (p[-1] + p[-51]);
   );
 );
 // ---- fin de lo generado ----
 function os_reset() local(b)
-( b = 0; loop(4, memset(BOS + b * BOSW, 0, O_N); b += 1; ); xw = 0; cw = 0; dw = 0; );
+( b = 0; loop(4, memset(BOS + b * BOSW, 0, O_N); b += 1; ); cw = 0; );
 
 // ---------------------------------------------------------------- parametros
 // compensacion de volumen: rms de un seno de -18 dBFS contra el mismo seno saturado (sin la continua)
@@ -346,7 +433,7 @@ function update_params() local(b P k harm anysolo)
   nb == 3 ? ( sort3(slider2, slider3, 1000000); xfa = s_a; xfb = s_b; ) :
   nb == 4 ? ( sort3(slider2, slider3, slider4); xfa = s_a; xfb = s_b; xfc = s_c; );
   setsvf(XC, xfa); setsvf(XC + 3, xfb); setsvf(XC + 6, xfc);
-  slider5 != os ? ( os = slider5; os ? os_design(os == 1 ? 4 : 8); os_reset(); );
+  slider5 != os ? ( os = slider5; os_reset(); );
   pdc_delay = os ? OSLAT : 0; pdc_bot_ch = 0; pdc_top_ch = 2;
   dlt = slider6; gout = 10 ^ (slider7 / 20); autog = slider8;
   dck = exp(-2 * $pi * 10 / srate);
@@ -491,13 +578,13 @@ nb == 2 ? (
 );
 
 // ---- cada banda: (foco) empuje, curva (con oversampling), vuelta del foco, armonicos o mezcla, volumen
-a_r = (dw - OSLAT) & 31;
+a_w = cw & 63; a_r = (cw - OSLAT) & 63;
 yL = yR = dtL = dtR = 0;
 a_k = 0;
 loop(nb,
   a_pp = BPM + a_k * BPW; a_bb = BOS + a_k * BOSW;
   xL = XBL[a_k]; xR = XBR[a_k];
-  os ? ( a_bb[O_DXL + dw] = xL; a_bb[O_DXR + dw] = xR; dryL = a_bb[O_DXL + a_r]; dryR = a_bb[O_DXR + a_r]; ) : ( dryL = xL; dryR = xR; );
+  os ? ( a_bb[O_DXL + a_w] = xL; a_bb[O_DXR + a_w] = xR; dryL = a_bb[O_DXL + a_r]; dryR = a_bb[O_DXR + a_r]; ) : ( dryL = xL; dryR = xR; );
   a_pp[P_BYP] ? ( oL = dryL; oR = dryR; ) : (
     ty = a_pp[P_TY]; bias = a_pp[P_BIAS]; fb = a_pp[P_FB]; stg = a_pp[P_STG];
     vL = xL; vR = xR;
@@ -506,7 +593,7 @@ loop(nb,
     a_k == sel ? ( a_x = max(abs(xL), abs(xR)); a_x > h_lvl ? h_lvl = a_x; );
     os ? (
       os_step(vL, vR, a_bb);
-      a_bb[O_DVL + dw] = vL; a_bb[O_DVR + dw] = vR;
+      a_bb[O_DVL + a_w] = vL; a_bb[O_DVR + a_w] = vR;
       sL = a_bb[O_DVL + a_r] - os_dL; sR = a_bb[O_DVR + a_r] - os_dR;
     ) : ( sL = chain(vL); sR = chain(vR); );
     sL *= a_pp[P_POST]; sR *= a_pp[P_POST];
@@ -526,7 +613,7 @@ loop(nb,
   a_pp[P_ON] ? ( yL += oL; yR += oR; dtL += dryL; dtR += dryR; );
   a_k += 1;
 );
-os ? ( dw = (dw + 1) & 31; xw = (xw + 1) & 31; cw = (cw + OSL) & 255; );
+os ? cw = (cw + 1) & 4095;
 yL *= gout; yR *= gout; dryL = dtL * gout; dryR = dtR * gout;
 dlt ? ( spl0 = yL - dryL; spl1 = yR - dryR; ) : ( spl0 = yL; spl1 = yR; );
 
@@ -737,7 +824,7 @@ function hint_for(id) local(k)
     strcpy(#hint, "");
   ) :
   id == 7 ? strcpy(#hint, "Salida: volumen final de todo el plugin.") :
-  id == 125 ? strcpy(#hint, "Oversampling: satura a 4x u 8x para que los armonicos altos no vuelvan como ruido (aliasing). Latencia 24 muestras.") :
+  id == 125 ? strcpy(#hint, "Oversampling: satura a 4x u 8x para que los armonicos altos no vuelvan como ruido (aliasing). Latencia 33 muestras.") :
   id == 126 ? strcpy(#hint, "Escuchar cambios: suena SOLO lo que el plugin agrega (los armonicos, o la diferencia con la original).") :
   id == 127 ? strcpy(#hint, "Compensar volumen: al subir el Empuje la salida queda mas o menos igual de fuerte (medido con un seno de -18 dBFS).") :
   id == 130 ? strcpy(#hint, "Presets: 808, bajos, master, voz, bateria, multibanda y overdrive. Para guardar los tuyos usa el + de REAPER.") :
@@ -991,7 +1078,7 @@ lvl > 0.001 && !_ubyp ? (
 _ly = _cy0 + _cs + 8 * SC;
 fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("LATENCIA", lx0 + 12 * SC, _ly, 14 * SC); text_l("ETAPAS", lx0 + LW * 0.5, _ly, 14 * SC);
 fnt(6); gfx_set(0.92, 0.93, 0.96, 1);
-slider5 ? text_l("24 muestras", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC) : text_l("0", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC);
+slider5 ? text_l("33 muestras", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC) : text_l("0", lx0 + 12 * SC, _ly + 14 * SC, 20 * SC);
 sprintf(#s, "%d", _ust); text_l(#s, lx0 + LW * 0.5, _ly + 14 * SC, 20 * SC);
 hit_add(lx0, dy, LW, dh, 102);
 
@@ -1055,7 +1142,7 @@ _cw > 180 * SC ? (
   fnt(2); gfx_set(0.72, 0.75, 0.82, 1);
   _lo = usel == 0 ? 20 : ucross(usel - 1); _hi = usel == unb - 1 ? 20000 : ucross(usel);
   fmt_hz(#s1, _lo); fmt_hz(#s2, _hi); sprintf(#s, "%s a %s", #s1, #s2); text_l(#s, _cx + 14 * SC, py + 102 * SC, 16 * SC);
-  slider5 ? sprintf(#s, "%s: latencia 24 muestras", os_name(slider5)) : strcpy(#s, "Sin oversampling: sin latencia");
+  slider5 ? sprintf(#s, "%s: latencia 33 muestras", os_name(slider5)) : strcpy(#s, "Sin oversampling: sin latencia");
   gfx_set(0.50, 0.53, 0.60, 1); text_l(#s, _cx + 14 * SC, py + 120 * SC, 16 * SC);
   slider8 ? text_l("Volumen compensado", _cx + 14 * SC, py + 138 * SC, 16 * SC);
 );

@@ -3,7 +3,7 @@ Sale con codigo 1 si algo falla. Los parametros de cada caso salen de tests/out/
 import numpy as np, soundfile as sf, pathlib, sys
 from scipy import signal as sg
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from proto import model, saturate, chain, NAMES, TYPES, SR
+from proto import model, saturate, saturate_kaiser, chain, NAMES, TYPES, SR, OSLAT
 D = pathlib.Path(__file__).parent / "out"; S = pathlib.Path(__file__).parent / "signals"
 def a(db): return 10 ** (db / 20)
 def db(x): return 20 * np.log10(np.abs(x) + 1e-15)
@@ -119,9 +119,13 @@ for t in range(7):
     inrange(f"{TYPES[t]}, +9 dB: el 4x lo baja (dB)", r[0][0] - r[1][0], 20, 400)
 print("    (entre parentesis: la linea plegada mas alta)")
 if has("alias_music_os") and has("alias_music_off"):
-    # referencia sin aliasing: el mismo algoritmo con oversampling 32x; la diferencia con el render es el aliasing
-    x = sig("music")[:8 * SR]; g = a(12); ref = saturate(g * x, lambda u: chain(u, 3, 0.0, 1), 32) / g
-    ref = np.concatenate([ref[24:], np.zeros((24, 2))])
+    # referencia sin aliasing: los mismos filtros de 4x, pero la curva se evalua 8 veces mas arriba (32x) y vuelve a 4x
+    # filtrada; la diferencia con el render es solo el aliasing de evaluar la curva a 4x
+    def f_hi(U):
+        y = saturate_kaiser(U, lambda u: chain(u, 3, 0.0, 1), 8)
+        return np.concatenate([y[24:], np.zeros((24,) + y.shape[1:])])
+    x = sig("music")[:8 * SR]; g = a(12); ref = saturate(g * x, f_hi, 4) / g
+    ref = np.concatenate([ref[OSLAT:], np.zeros((OSLAT, 2))])
     b = sg.butter(8, 20000, fs=SR, output="sos")
     for name in ("alias_music_off", "alias_music_os"):
         y = load(name)[:8 * SR]; e = sg.sosfiltfilt(b, (y - ref)[SR // 10:-SR // 10], axis=0)

@@ -57,8 +57,41 @@ def os_design(L, beta=6.2):
     return h, up
 
 
+# Oversampling del plugin (2.0): etapas de 2x con filtros de medio-banda de fase lineal (Kaiser), los mismos que
+# tests/gen_os.py escribe en el JSFX. Etapa 1 (96 kHz) N=51: plano hasta 20 kHz, -64 dB desde 28 kHz; etapas 2 y 3
+# (192 / 384 kHz) N=23 / N=15: quitan las imagenes de 0-28 kHz. Latencia 33 muestras con 4x y con 8x: los filtros
+# suman 30.5 (4x) / 32.25 (8x) y el residuo se retrasa 10 muestras a 192 kHz / 6 a 384 kHz para llegar a 33.
+OSLAT = 33
+HB = [(51, 6.3), (23, 5.7), (15, 5.9)]
+PAD = {4: 10, 8: 6}
+
+
+def hb(N, beta):
+    """medio-banda de largo N = 4k + 3: centro 0.5, coeficientes a distancia par del centro = 0"""
+    n = np.arange(N) - (N - 1) // 2
+    h = np.sinc(n / 2) / 2 * np.kaiser(N, beta)
+    h[(n % 2 == 0) & (n != 0)] = 0; h[n == 0] = 0.5
+    return h
+
+
+def hb_stages(L): return [hb(N, b) for N, b in HB[:int(np.log2(L))]]
+
+
 def saturate(v, f, L):
-    """f(v); con L > 1 por oversampling (residuo filtrado), con 24 muestras de retraso"""
+    """f(v); con L = 4 u 8 por oversampling en etapas (residuo filtrado), con OSLAT muestras de retraso"""
+    if not L: return f(v)
+    if L not in PAD: return saturate_kaiser(v, f, L)
+    st = hb_stages(L); U = v
+    for h in st:
+        Z = np.zeros((len(U) * 2,) + U.shape[1:]); Z[::2] = U; U = lfilter(2 * h, [1.0], Z, axis=0)
+    r = delay(U - f(U), PAD[L])
+    for h in reversed(st): r = lfilter(h, [1.0], r, axis=0)[::2]
+    return delay(v, OSLAT) - r
+
+
+def saturate_kaiser(v, f, L):
+    """el oversampling de la 1.0 (un solo filtro Kaiser de 24 L + 1, 24 muestras de retraso); se usa a 32x como
+    referencia sin aliasing"""
     if not L: return f(v)
     h, up = os_design(L); n = len(v)
     U = np.zeros((n, L) + v.shape[1:])
@@ -122,7 +155,7 @@ def comp_gain(g, ty, bias, stg):
 
 def model(x, p_, bands_out=False):
     p = dict(DEF); p.update(p_)
-    L = {0: 0, 1: 4, 2: 8}[int(p[5])]; K = 24 if L else 0
+    L = {0: 0, 1: 4, 2: 8}[int(p[5])]; K = OSLAT if L else 0
     n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))])
     dcR = np.exp(-2 * np.pi * 10 / SR)
     bands = split(x, p); nb = len(bands)

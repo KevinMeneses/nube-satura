@@ -55,7 +55,7 @@ tiene su empuje, tipo, asimetría, etapas, foco, mezcla, volumen, solo, bypass y
 | Foldback | sin(x) | la onda se dobla: armónicos metálicos; con mucho empuje pliega a propósito |
 
 Ninguna tiene esquinas: un recorte duro de verdad genera armónicos que bajan tan lento que aunque se sature a 4x u 8x
-vuelven plegados. El rectificado del fuzz usa √(x² + 0.01) en vez de |x| por lo mismo.
+vuelven plegados. El rectificado del fuzz usa √(x² + 0.09) − 0.3 en vez de |x| por lo mismo.
 
 ### Empuje, etapas, foco y compensación de volumen
 - **Empuje** hasta +48 dB. La salida se divide por el empuje (el nivel bajo queda igual y los picos se aplastan), así
@@ -73,9 +73,9 @@ solo esos armónicos a la banda original con el volumen de *Armónicos*. Es lo q
 con la banda grave así y la de arriba en bypass, el sub queda igual y se le agrega lo que un parlante chico sí suena.
 
 ### Oversampling
-4x u 8x propio, por banda (sinc con ventana de Kaiser, 97 / 193 coeficientes: plano hasta 20 kHz, −64 dB desde
-28 kHz). La parte lineal pasa intacta y solo el residuo de la curva se filtra y se baja. Latencia 24 muestras con los
-dos (REAPER la compensa).
+4x u 8x propio, por banda, en etapas de 2x con filtros de medio-banda de fase lineal (51 coeficientes a 96 kHz: plano
+hasta 20 kHz, −64 dB desde 28 kHz; 23 y 15 coeficientes a 192 y 384 kHz). La parte lineal pasa intacta y solo el
+residuo de la curva se filtra y se baja. Latencia 33 muestras (0.7 ms a 48 kHz) con los dos; REAPER la compensa.
 
 ## Instalar
 
@@ -148,23 +148,24 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
 
   | Tipo | +9 dB sin OS | +9 dB 4x | +18 dB 8x |
   |---|---|---|---|
-  | Suave | −35.8 | −120.5 | −91.4 |
-  | Cinta | −32.0 | −113.7 | −91.0 |
-  | Válvula | −27.2 | −103.0 | −90.4 |
-  | Duro | −39.3 | −106.9 | −87.7 |
-  | Overdrive | −28.0 | −88.4 | −83.1 |
-  | Fuzz | −26.2 | −94.9 | −82.4 |
-  | Foldback | −52.1 | −124.3 | −79.0 |
+  | Suave | −35.8 | −112.0 | −96.0 |
+  | Cinta | −32.0 | −109.0 | −95.9 |
+  | Válvula | −27.2 | −95.2 | −91.5 |
+  | Duro | −39.3 | −112.5 | −91.2 |
+  | Overdrive | −28.0 | −87.9 | −84.4 |
+  | Fuzz | −26.2 | −92.2 | −83.3 |
+  | Foldback | −52.1 | −122.5 | −69.3 |
 
-  El rectificado del fuzz con una curva de 0.1 de ancho plegaba a −69 dB aun a 8x; con 0.3 baja a −95 / −82 dB y el
-  carácter casi no cambia (2º armónico −27 → −28 dB). En música (premaster de Nube baja, duro +12 dB) contra el mismo
-  algoritmo a 32x: aliasing −81 dB bajo la señal sin oversampling, −127 dB con 4x.
+  El rectificado del fuzz con una curva de 0.1 de ancho plegaba a −69 dB aun a 8x; con 0.3 baja a −92 / −83 dB y el
+  carácter casi no cambia (2º armónico −27 → −28 dB). El foldback con +18 dB pliega a propósito. En música (premaster
+  de Nube baja, duro +12 dB) contra los mismos filtros con la curva evaluada a 32x: aliasing −81 dB bajo la señal sin
+  oversampling, −115 dB con 4x.
 - **Presets** con música: picos de −20 a −11 dBFS y volumen entre −1.7 y +2 LUFS de la entrada (con la compensación).
 - Latencia compensada con y sin oversampling y con 4 bandas a 8x (la ráfaga empieza en la muestra 48000 exacta); mezcla
   0 = entrada exacta (−300 dB).
-- CPU (% de un núcleo por instancia; `tests/run.sh var`, 2 instancias, 30 s): 1 banda 4x 3.3 %, 1 banda duro con 3
-  etapas 8x 18 %, 4 bandas 4x 19 %, 4 bandas 8x 37 %, 4 bandas fuzz con 3 etapas y foco 8x 74 %. Cada banda tiene su
-  propio oversampling: con muchas bandas, mejor 4x.
+- CPU (% de un núcleo por instancia; `tests/run.sh var`, 2 instancias, 30 s): 1 banda 4x 2.5 %, 1 banda duro con 3
+  etapas 8x 14 %, 4 bandas 4x 15 %, 4 bandas 8x 26 %, 4 bandas fuzz con 3 etapas y foco 8x 63 %. Cada banda tiene su
+  propio oversampling: con muchas bandas, mejor 4x. (Con un solo filtro Kaiser y bucles eran 5.5 / 22 / 26 / 53 / 90 %.)
 - `tests/ui_test.py`: la interfaz con el mouse de verdad (cliclick y eventos CGEvent) en un REAPER propio: cantidad de
   bandas, pestañas y mapa, los 7 tipos, solo / bypass / armónicos, perillas (arrastrar, doble clic, rueda), arrastrar la
   gráfica y los cruces (con tope), oversampling, escuchar cambios, compensar volumen y el menú de presets; cada acción se
@@ -180,10 +181,12 @@ Los casos con música usan grabaciones propias que no están en el repo (`tests/
   volumen. Las bandas se suman (las que están en solo, si hay alguna) → salida.
 - Cruces de 4 bandas: corte del medio primero; los graves pasan por el pasa-todo del corte alto y los agudos por el del
   corte bajo antes de partirse, así las cuatro quedan con la misma fase.
-- Oversampling: r = u − curva(u) con u = la señal subida a L x (fase 0 = la muestra misma; las demás fases con 24
-  coeficientes); r se filtra y se baja y la salida es la señal retrasada 24 muestras menos r. Cada banda tiene su
-  historial; una banda en bypass no gasta CPU (solo su retraso). Los filtros van escritos enteros (sin `loop()`), lo
-  genera `tests/gen_os.py`: el mismo cálculo en el mismo orden, ~30 % menos CPU que con bucles.
+- Oversampling: r = u − curva(u) con u = la señal subida a L x en etapas de 2x (medio-banda: la mitad de los
+  coeficientes es cero y una de cada dos muestras subidas es la entrada misma); r se retrasa (10 muestras a 192 kHz con
+  4x, 6 a 384 kHz con 8x, para que la latencia sea 33 en los dos), se filtra y se baja, y la salida es la señal
+  retrasada 33 muestras menos r. Cada banda tiene su historial; una banda en bypass no gasta CPU (solo su retraso). Los
+  filtros van escritos enteros (sin `loop()`, que en EEL2 cuesta mucho más) con los coeficientes de `tests/proto.py`:
+  lo genera `tests/gen_os.py`.
 - REAPER vuelve a correr `@init` al dar play o renderizar sin borrar las variables: el estado del audio se pone a cero
   ahí.
 - EEL2 no distingue mayúsculas de minúsculas en los nombres (`_B` y `_b` son la misma variable) y la gráfica corre en
