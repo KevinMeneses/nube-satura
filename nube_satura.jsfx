@@ -519,7 +519,8 @@ function dropdown(id, x, y, w, h, str)
   gfx_triangle(_cx - 4 * SC, _cy - 2 * SC, _cx + 4 * SC, _cy - 2 * SC, _cx, _cy + 3 * SC);
   hit_add(x, y, w, h, id);
 );
-function knob(id, cx, cy, r, lw, label, str, n, bip) local(a0, a1, av, i, rr)
+// z0 = posicion (0..1) del cero en las perillas bipolares (el arco sale de ahi); -1 = no es bipolar
+function knob(id, cx, cy, r, lw, label, str, n, z0) local(a0, a1, av, az, i, rr)
 (
   a0 = -0.75 * $pi; a1 = 0.75 * $pi; av = a0 + (a1 - a0) * clamp(n, 0, 1);
   fnt(2); gfx_set(0.62, 0.65, 0.72, 1);
@@ -529,7 +530,7 @@ function knob(id, cx, cy, r, lw, label, str, n, bip) local(a0, a1, av, i, rr)
   i = 0; loop(3 * SC, gfx_arc(cx, cy, r - 2 * SC - i, a0, a1, 1); i += 1; );
   acc(1);
   i = 0; loop(3 * SC, rr = r - 2 * SC - i;
-    bip ? ( av < 0 ? gfx_arc(cx, cy, rr, av, 0, 1) : gfx_arc(cx, cy, rr, 0, av, 1); )
+    z0 >= 0 ? ( az = a0 + (a1 - a0) * z0; gfx_arc(cx, cy, rr, min(av, az), max(av, az), 1); )
         : gfx_arc(cx, cy, rr, a0, av, 1);
     i += 1; );
   gfx_set(0.92, 0.93, 0.96, 1);
@@ -561,6 +562,7 @@ function ctl_info(id) local(k)
     ( ci_a = 0; ci_b = 1; ci_d = 0; ci_p = 1; );
   ) : ( ci_a = 0; ci_b = 1; ci_d = 0; ci_p = 1; );
 );
+// los ids de las perillas son numeros de slider (7, 11..63): los botones usan ids >= 100 para no chocar
 function is_knob(id) local(k)
 ( id == 7 || (id >= 11 && id <= 62 && ( k = bfield(id); k == 0 || k == 2 || k == 3 || k == 4 || k == 5 || k == 6 || k == 7 || k == 9 || k == 10; )); );
 function ctl_get(id) local(v)
@@ -637,12 +639,12 @@ function hint_for(id) local(k)
     strcpy(#hint, "");
   ) :
   id == 7 ? strcpy(#hint, "Salida: volumen final de todo el plugin.") :
-  id == 25 ? strcpy(#hint, "Oversampling: satura a 4x u 8x para que los armonicos altos no vuelvan como ruido (aliasing). Latencia 24 muestras.") :
-  id == 26 ? strcpy(#hint, "Escuchar cambios: suena SOLO lo que el plugin agrega (los armonicos, o la diferencia con la original).") :
-  id == 27 ? strcpy(#hint, "Compensar volumen: al subir el Empuje la salida queda mas o menos igual de fuerte (medido con un seno de -18 dBFS).") :
-  id == 30 ? strcpy(#hint, "Presets: 808, bajos, master, voz, bateria, multibanda y overdrive. Para guardar los tuyos usa el + de REAPER.") :
-  (id >= 50 && id <= 56) ? strcpy(#hint, type_desc(id - 50)) :
-  (id >= 60 && id <= 63) ? strcpy(#hint, "Banda: clic para verla y ajustarla. Cada banda satura por separado; sin saturar, la suma es la senal original.") :
+  id == 125 ? strcpy(#hint, "Oversampling: satura a 4x u 8x para que los armonicos altos no vuelvan como ruido (aliasing). Latencia 24 muestras.") :
+  id == 126 ? strcpy(#hint, "Escuchar cambios: suena SOLO lo que el plugin agrega (los armonicos, o la diferencia con la original).") :
+  id == 127 ? strcpy(#hint, "Compensar volumen: al subir el Empuje la salida queda mas o menos igual de fuerte (medido con un seno de -18 dBFS).") :
+  id == 130 ? strcpy(#hint, "Presets: 808, bajos, master, voz, bateria, multibanda y overdrive. Para guardar los tuyos usa el + de REAPER.") :
+  (id >= 150 && id <= 156) ? strcpy(#hint, type_desc(id - 150)) :
+  (id >= 160 && id <= 163) ? strcpy(#hint, "Banda: clic para verla y ajustarla. Cada banda satura por separado; sin saturar, la suma es la senal original.") :
   (id >= 70 && id <= 72) ? strcpy(#hint, "Cruce: arrastra para mover el corte entre bandas (Linkwitz-Riley 24 dB/oct). Doble clic = valor por defecto.") :
   (id >= 80 && id <= 83) ? strcpy(#hint, "Bandas: 1 = toda la senal junta; 2 a 4 = cada zona con su propia saturacion.") :
   id == 90 ? strcpy(#hint, "Solo: escuchar solo esta banda (se pueden dejar varias en solo).") :
@@ -702,12 +704,12 @@ lb && !last_lb ? (
   ) : (hover_id >= 70 && hover_id <= 72) ? (
     dbl ? ( move_cross(hover_id - 70, hover_id == 70 ? 150 : hover_id == 71 ? 1500 : 6000); ) : ( drag = 1; drag_id = hover_id; );
   ) : hover_id == 103 ? ( m_in = m_out = m_add = 0; pk_in = pk_out = pk_add = 0; )
-    : hover_id == 25 ? ( sset(5, (slider5 + 1) % 3); upd = 1; )
-    : hover_id == 26 ? ( sset(6, !slider6); upd = 1; )
-    : hover_id == 27 ? ( sset(8, !slider8); upd = 1; )
-    : hover_id == 30 ? menu_presets()
-    : (hover_id >= 50 && hover_id <= 56) ? ( sset(bsl(usel, 1), hover_id - 50); upd = 1; )
-    : (hover_id >= 60 && hover_id <= 63) ? ( sset(10, hover_id - 60); upd = 1; )
+    : hover_id == 125 ? ( sset(5, (slider5 + 1) % 3); upd = 1; )
+    : hover_id == 126 ? ( sset(6, !slider6); upd = 1; )
+    : hover_id == 127 ? ( sset(8, !slider8); upd = 1; )
+    : hover_id == 130 ? menu_presets()
+    : (hover_id >= 150 && hover_id <= 156) ? ( sset(bsl(usel, 1), hover_id - 150); upd = 1; )
+    : (hover_id >= 160 && hover_id <= 163) ? ( sset(10, hover_id - 160); upd = 1; )
     : (hover_id >= 80 && hover_id <= 83) ? ( sset(1, hover_id - 79); upd = 1; )
     : hover_id == 90 ? ( sset(bsl(usel, 11), !slider(bsl(usel, 11))); upd = 1; )
     : hover_id == 91 ? ( sset(bsl(usel, 12), !slider(bsl(usel, 12))); upd = 1; )
@@ -746,10 +748,10 @@ fnt(3); gfx_set(1.0, 0.72, 0.48, 1); text_l("NUBE", 14 * SC, 0, TOPH);
 gfx_measurestr("NUBE ", _tw, _th);
 gfx_set(0.93, 0.94, 0.97, 1); text_l("SATURA", 14 * SC + _tw, 0, TOPH);
 _x = 150 * SC; _y = 9 * SC; _h = 26 * SC;
-dropdown(30, _x, _y, 116 * SC, _h, "Presets"); _x += 124 * SC;
-button(25, _x, _y, 140 * SC, _h, os_name(slider5), slider5 > 0); _x += 146 * SC;
-button(26, _x, _y, 140 * SC, _h, "Escuchar cambios", slider6); _x += 146 * SC;
-button(27, _x, _y, 150 * SC, _h, "Compensar volumen", slider8); _x += 156 * SC;
+dropdown(130, _x, _y, 116 * SC, _h, "Presets"); _x += 124 * SC;
+button(125, _x, _y, 140 * SC, _h, os_name(slider5), slider5 > 0); _x += 146 * SC;
+button(126, _x, _y, 140 * SC, _h, "Escuchar cambios", slider6); _x += 146 * SC;
+button(127, _x, _y, 150 * SC, _h, "Compensar volumen", slider8); _x += 156 * SC;
 _x + 200 * SC < WW ? (
   _ra = e_dry > 0.0000000001 ? 10 * log10(e_add / e_dry + 0.0000000001) : -100;
   rdg = _ra > rdg ? _ra : rdg + (_ra - rdg) * 0.1;
@@ -789,7 +791,7 @@ loop(unb,
     _solo ? strcat(#s, "  SOLO");
     gfx_x = _xa + 6 * SC; gfx_y = fy + 7 * SC; gfx_drawstr(#s, 4, _xb - 4 * SC, fy + 21 * SC);
   );
-  hit_add(_xa, fy, _xb - _xa, fmh, 60 + _b);
+  hit_add(_xa, fy, _xb - _xa, fmh, 160 + _b);
   _b += 1;
 );
 _i = 0;
@@ -912,13 +914,13 @@ loop(4,
 _x += 18 * SC;
 _k = 0;
 loop(unb,
-  _on = usel == _k; _hv = hover_id == 60 + _k; _bw = 84 * SC;
+  _on = usel == _k; _hv = hover_id == 160 + _k; _bw = 84 * SC;
   _on ? band_rgb(_k, 1) : gfx_set(_hv ? 0.24 : 0.16, _hv ? 0.26 : 0.18, _hv ? 0.31 : 0.23, 1);
   frect(_x, _y, _bw, _h, 5 * SC);
   !_on ? ( band_rgb(_k, 1); gfx_rect(_x + 8 * SC, _y + _h * 0.5 - 3 * SC, 6 * SC, 6 * SC, 1); );
   fnt(5); _on ? gfx_set(0.07, 0.08, 0.10, 1) : gfx_set(0.86, 0.88, 0.92, 1);
   sprintf(#s, "Banda %d", _k + 1); text_c(#s, _x + (_on ? 0 : 6 * SC), _y, _bw, _h);
-  hit_add(_x, _y, _bw, _h, 60 + _k);
+  hit_add(_x, _y, _bw, _h, 160 + _k);
   _x += _bw + 4 * SC; _k += 1;
 );
 _x += 14 * SC;
@@ -930,12 +932,12 @@ _x = 14 * SC; _y = py + 38 * SC;
 fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_l("TIPO", _x, _y, _h); _x += 54 * SC;
 _k = 0;
 loop(7,
-  _on = uty == _k; _hv = hover_id == 50 + _k; _bw = 78 * SC;
+  _on = uty == _k; _hv = hover_id == 150 + _k; _bw = 78 * SC;
   _on ? acc(1) : gfx_set(_hv ? 0.24 : 0.16, _hv ? 0.26 : 0.18, _hv ? 0.31 : 0.23, 1);
   frect(_x, _y, _bw, _h, 5 * SC);
   fnt(5); _on ? gfx_set(0.07, 0.08, 0.10, 1) : gfx_set(0.86, 0.88, 0.92, 1);
   text_c(type_name(_k), _x, _y, _bw, _h);
-  hit_add(_x, _y, _bw, _h, 50 + _k);
+  hit_add(_x, _y, _bw, _h, 150 + _k);
   _x += _bw + 4 * SC; _k += 1;
 );
 
@@ -943,7 +945,7 @@ _ky = py + 130 * SC;
 _i = 0;
 loop(kn,
   _id = kl[_i];
-  knob(_id, _kx0 + _i * _ks, _ky, _kr, _ks - 2 * SC, knob_label(_id), knob_value(_id), ctl_get(_id), knob_bip(_id));
+  knob(_id, _kx0 + _i * _ks, _ky, _kr, _ks - 2 * SC, knob_label(_id), knob_value(_id), ctl_get(_id), knob_bip(_id) ? ( ctl_info(_id); nlin(0, ci_a, ci_b) ) : -1);
   _i += 1;
 );
 // tarjeta del tipo (si hay lugar)

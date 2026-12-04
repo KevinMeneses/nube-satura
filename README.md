@@ -165,6 +165,10 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
 - `tests/run.sh perf`: CPU (10 instancias, 60 s): 1 banda 4x 5.5 %, 1 banda duro con 3 etapas 8x 22 %, 4 bandas 4x 26 %,
   4 bandas 8x 53 %, 4 bandas fuzz con 3 etapas y foco 8x 90 % de un núcleo por instancia. Cada banda tiene su propio
   oversampling: con muchas bandas, mejor 4x.
+- `tests/ui_test.py`: la interfaz con el mouse de verdad (cliclick y eventos CGEvent) en un REAPER propio: cantidad de
+  bandas, pestañas y mapa, los 7 tipos, solo / bypass / armónicos, perillas (arrastrar, doble clic, rueda), arrastrar la
+  gráfica y los cruces (con tope), oversampling, escuchar cambios, compensar volumen y el menú de presets; cada acción se
+  verifica leyendo los sliders (48 comprobaciones). No hay que tocar el mouse mientras corre (unos 4 minutos).
 
 Los casos con música usan grabaciones propias que no están en el repo (`tests/signals/`, las crea
 `tests/make_signals.py` desde el premaster de Nube baja y la librería de 808); sin ellas esos casos no se pueden correr.
