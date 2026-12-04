@@ -6,20 +6,24 @@ cd "$(dirname "$0")/.."
 PY=${NUBE_PY:-python3}   # necesita numpy, scipy y soundfile
 [ -f tests/signals/s50_m6.wav ] || $PY tests/make_signals.py
 # tests/run.sh perf = CPU (tests/perf.lua, 10 instancias por configuracion; escribe tests/out/perf.txt)
+# tests/run.sh var = CPU rapido de variantes (tests/perf_var.lua lee tests/out/perf_cfg.txt; los .jsfx de tests/out/var/
+#   se enlazan en Effects/Nube Satura Dev con su nombre y se borran al terminar)
 mkdir -p tests/out
-if [ "$1" = perf ]; then SCRIPT=perf.lua; LOG=tests/out/perf.txt; else SCRIPT=render_cases.lua; LOG=tests/out/log.txt; fi
+if [ "$1" = perf ]; then SCRIPT=perf.lua; LOG=tests/out/perf.txt
+elif [ "$1" = var ]; then SCRIPT=perf_var.lua; LOG=tests/out/perf_var.txt; else SCRIPT=render_cases.lua; LOG=tests/out/log.txt; fi
 rm -f $LOG tests/out/only.txt
 [ -n "$NUBE_CASE" ] && echo "$NUBE_CASE" > tests/out/only.txt
 DEV="$HOME/Library/Application Support/REAPER/Effects/Nube Satura Dev"
 if [ "$(git rev-parse --git-dir)" != "$(git rev-parse --git-common-dir)" ]; then
   mkdir -p "$DEV"; ln -sf "$PWD/nube_satura.jsfx" "$DEV/nube_satura.jsfx"
+  [ "$1" = var ] && for v in tests/out/var/*.jsfx(N); do ln -sf "$PWD/$v" "$DEV/var_${v:t}"; done
   echo "JS:Nube Satura Dev/nube_satura.jsfx" > tests/out/fx.txt
   trap 'rm -f "$DEV/nube_satura.jsfx"; rmdir "$DEV" 2>/dev/null' EXIT
 else
   echo "JS:Nube Satura/nube_satura.jsfx" > tests/out/fx.txt
 fi
 until mkdir /tmp/nube-reaper.lock 2>/dev/null; do sleep 5; done
-trap 'rmdir /tmp/nube-reaper.lock 2>/dev/null; rm -f "$DEV/nube_satura.jsfx"; rmdir "$DEV" 2>/dev/null' EXIT
+trap 'rmdir /tmp/nube-reaper.lock 2>/dev/null; rm -f "$DEV/nube_satura.jsfx" "$DEV"/var_*.jsfx(N); rmdir "$DEV" 2>/dev/null' EXIT
 OUTR=$(mktemp)
 /Applications/REAPER.app/Contents/MacOS/REAPER -newinst -nosplash "$PWD/tests/$SCRIPT" >"$OUTR" 2>&1 & RPID=$!
 sleep 3
@@ -28,7 +32,7 @@ if grep -q "activating running instance" "$OUTR" || ! ps -p $RPID >/dev/null; th
 fi
 for i in $(seq 1 1800); do grep -q done $LOG 2>/dev/null && break; ps -p $RPID >/dev/null || break; sleep 1; done
 sleep 2; ps -o command= -p $RPID 2>/dev/null | grep -q "REAPER -newinst" && kill $RPID
-[ "$1" = perf ] && { cat $LOG; exit 0; }
+[ "$1" = perf -o "$1" = var ] && { cat $LOG; exit 0; }
 grep -q done tests/out/log.txt || { echo "REAPER no terminó (¿diálogo abierto?)"; exit 1; }
 grep -i error tests/out/log.txt
 $PY tests/check.py

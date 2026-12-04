@@ -134,7 +134,7 @@ grave.
 
 `tests/run.sh` (REAPER + Python con numpy, scipy y soundfile). Abre un REAPER **propio** (`-newinst`), así que no toca
 el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube Satura Dev`) y lo borra al terminar.
-`tests/run.sh perf` mide el CPU.
+`tests/run.sh perf` mide el CPU; `tests/run.sh var` compara variantes rápido (`tests/perf_var.lua`).
 
 - **Contra un modelo en numpy** del mismo algoritmo (`tests/proto.py`), muestra a muestra: las 7 curvas, sin OS / 4x /
   8x, 2, 3 y 4 bandas (con los cortes desordenados), etapas, foco, sin compensación, solo, escuchar cambios, solo
@@ -162,9 +162,9 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
 - **Presets** con música: picos de −20 a −11 dBFS y volumen entre −1.7 y +2 LUFS de la entrada (con la compensación).
 - Latencia compensada con y sin oversampling y con 4 bandas a 8x (la ráfaga empieza en la muestra 48000 exacta); mezcla
   0 = entrada exacta (−300 dB).
-- `tests/run.sh perf`: CPU (10 instancias, 60 s): 1 banda 4x 5.5 %, 1 banda duro con 3 etapas 8x 22 %, 4 bandas 4x 26 %,
-  4 bandas 8x 53 %, 4 bandas fuzz con 3 etapas y foco 8x 90 % de un núcleo por instancia. Cada banda tiene su propio
-  oversampling: con muchas bandas, mejor 4x.
+- CPU (% de un núcleo por instancia; `tests/run.sh var`, 2 instancias, 30 s): 1 banda 4x 3.3 %, 1 banda duro con 3
+  etapas 8x 18 %, 4 bandas 4x 19 %, 4 bandas 8x 37 %, 4 bandas fuzz con 3 etapas y foco 8x 74 %. Cada banda tiene su
+  propio oversampling: con muchas bandas, mejor 4x.
 - `tests/ui_test.py`: la interfaz con el mouse de verdad (cliclick y eventos CGEvent) en un REAPER propio: cantidad de
   bandas, pestañas y mapa, los 7 tipos, solo / bypass / armónicos, perillas (arrastrar, doble clic, rueda), arrastrar la
   gráfica y los cruces (con tope), oversampling, escuchar cambios, compensar volumen y el menú de presets; cada acción se
@@ -182,7 +182,8 @@ Los casos con música usan grabaciones propias que no están en el repo (`tests/
   corte bajo antes de partirse, así las cuatro quedan con la misma fase.
 - Oversampling: r = u − curva(u) con u = la señal subida a L x (fase 0 = la muestra misma; las demás fases con 24
   coeficientes); r se filtra y se baja y la salida es la señal retrasada 24 muestras menos r. Cada banda tiene su
-  historial; una banda en bypass no gasta CPU (solo su retraso).
+  historial; una banda en bypass no gasta CPU (solo su retraso). Los filtros van escritos enteros (sin `loop()`), lo
+  genera `tests/gen_os.py`: el mismo cálculo en el mismo orden, ~30 % menos CPU que con bucles.
 - REAPER vuelve a correr `@init` al dar play o renderizar sin borrar las variables: el estado del audio se pone a cero
   ahí.
 - EEL2 no distingue mayúsculas de minúsculas en los nombres (`_B` y `_b` son la misma variable) y la gráfica corre en
