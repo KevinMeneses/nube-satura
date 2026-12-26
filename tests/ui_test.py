@@ -103,6 +103,42 @@ try:
     act("Escuchar cambios: apagar", lambda: ui.click(*L["delta"]), 6, 0)
     act("Compensar volumen: apagar", lambda: ui.click(*L["comp"]), 8, 0)
     act("Compensar volumen: prender", lambda: ui.click(*L["comp"]), 8, 1)
+    # ---- Mid/Side
+    SD = lambda b, k: 65 + 13 * b + k
+    state(4, 1); ui.set(63, 0); ui.set(64, 0); L = ui.layout(4)
+    for b in range(4):
+        for k, v in enumerate((6, 0, 0, 1, 1000, 0, 100, 0, 0, 90, 0, 0, 0)): ui.set(B(b, k), v); ui.set(SD(b, k), 1 if k == 12 else v)
+    act("Mid / Side: prender", lambda: ui.click(*L["ms"]), 63, 1)
+    act("Side: elegir", lambda: ui.click(*L["side"]), 64, 1)
+    act("Side: bypass de la banda 2 se apaga", lambda: ui.click(*L["bypass"]), SD(1, 12), 0)
+    act("Side: tipo Fuzz (banda 2)", lambda: ui.click(*L["type"](5)), SD(1, 1), 5)
+    act("Side: solo (banda 2)", lambda: ui.click(*L["solo"]), SD(1, 11), 1)
+    act("Side: solo, apagar", lambda: ui.click(*L["solo"]), SD(1, 11), 0)
+    act("Side: armonicos 12 dB", lambda: ui.click(*L["harm"]), SD(1, 8), 1)
+    ui.set(SD(1, 8), 0)
+    kx, ky = L["knob"](0, 8)
+    v = dragchk("Side: arrastrar Empuje lo sube", (kx, ky, kx, ky - 60), SD(1, 0), lambda a, b: b > a + 5, lambda: ui.set(SD(1, 0), 6))
+    # perillas cuyos sliders (70 a 116) eran antes numeros de botones
+    for b in range(4):
+        ui.set(10, b)
+        for i, k in ((3, 4), (5, 6), (6, 7)):
+            x_, y_ = L["knob"](i, 8); d = (1000, 0, 0, 0, 1000, 0, 100, 0)[k] if k != 7 else 0
+            dragchk(f"Side banda {b + 1}: perilla {('Foco', 'Mezcla', 'Volumen')[(3, 5, 6).index(i)]}", (x_, y_, x_, y_ + 50), SD(b, k),
+                    lambda a, c: c < a, lambda k=k, b=b, d=d: ui.set(SD(b, k), d))
+    ui.set(10, 1); gx, gy = L["graph"]
+    dragchk("Side: arrastrar la grafica sube su empuje", (gx, gy, gx, gy - 50), SD(1, 0), lambda a, b: b > a + 5, lambda: ui.set(SD(1, 0), 6))
+    check("El mid de la banda 2 no cambio", [ui.param(B(1, k)) for k in (0, 1, 4, 6, 7, 8, 11, 12)] == [6, 0, 1000, 100, 0, 0, 0, 0])
+    ui.shot(ui.OUT / "ui_5_side.png", wid)
+    ui.click(*L["copy"]); d = ui.dump()
+    check("Copiar a Mid: los 13 ajustes iguales", all(d[B(1, k)] == d[SD(1, k)] for k in range(13)) and d[B(1, 1)] == 5)
+    act("Mid: elegir", lambda: ui.click(*L["mid"]), 64, 0)
+    act("Mid: tipo Cinta", lambda: ui.click(*L["type"](1)), B(1, 1), 1)
+    check("El side sigue en Fuzz", ui.param(SD(1, 1)) == 5)
+    ui.click(*L["copy"]); d = ui.dump()
+    check("Copiar a Side: los 13 ajustes iguales", all(d[B(1, k)] == d[SD(1, k)] for k in range(13)) and d[SD(1, 1)] == 1)
+    ui.set(64, 1)
+    act("L / R: vuelve", lambda: ui.click(*L["lr"]), 63, 0)
+    check("L / R: la pantalla vuelve a los ajustes de siempre", ui.param(64) == 0)
     # ---- presets: abrir el menu y elegir la fila 1 (la 0 es el titulo) con un clic
     state(1, 0); ui.set(B(0, 8), 0); ui.set(B(1, 12), 0)
     check("Presets: se abre el menu", ui.menu_pick(*L["presets"], 1))

@@ -58,7 +58,9 @@ def front():
     subprocess.run(["osascript", "-e", f'tell application "System Events" to set frontmost of (first process whose unix id is {PID}) to true'],
                    capture_output=True)
 def cc(*args):
-    front(); subprocess.run(["cliclick", "-w", "150", *args], check=True); time.sleep(0.4)
+    # la espera final es necesaria: si cliclick termina apenas manda el ultimo evento, ese evento a veces se pierde (el
+    # boton queda apretado y el clic siguiente no cuenta)
+    front(); subprocess.run(["cliclick", "-w", "150", *args, "w:150"], check=True); time.sleep(0.4)
 def wheel(n): subprocess.run(["swift", str(ROOT / "tests/scroll.swift"), str(n)], check=True); time.sleep(0.4)
 def shot(path, wid):
     subprocess.run(["screencapture", "-x", "-o", "-l", str(wid), str(path)], check=True); return path
@@ -90,7 +92,7 @@ def click(x, y):
     """mover, apretar y soltar con 150 ms entre cada uno: un clic instantaneo puede caer entre dos cuadros (60 Hz)"""
     flush(); p = pt(x, y); cc(f"m:{p}", f"dd:{p}", f"du:{p}")
 def dclick(x, y):
-    flush(); p = pt(x, y); subprocess.run(["cliclick", "-w", "60", f"m:{p}", f"dd:{p}", f"du:{p}", f"dd:{p}", f"du:{p}"], check=True); time.sleep(0.5)
+    flush(); p = pt(x, y); subprocess.run(["cliclick", "-w", "60", f"m:{p}", f"dd:{p}", f"du:{p}", f"dd:{p}", f"du:{p}", "w:150"], check=True); time.sleep(0.5)
 def drag(x0, y0, x1, y1, steps=8):
     flush(); front(); subprocess.run(["swift", str(ROOT / "tests/mouse.swift"), *map(str, (WX + x0, WY + y0, WX + x1, WY + y1, steps))], check=True)
     time.sleep(0.4)
@@ -106,7 +108,7 @@ def menu_pick(x, y, item, tries=3):
         if m:
             mx, my = int(m[0][1]), int(m[0][2])
             p = f"{mx + 100},{my + 17 + 24 * item}"
-            subprocess.run(["cliclick", "-w", "150", f"m:{p}", f"dd:{p}", f"du:{p}"], check=True); time.sleep(0.6)
+            subprocess.run(["cliclick", "-w", "150", f"m:{p}", f"dd:{p}", f"du:{p}", "w:150"], check=True); time.sleep(0.6)
             return True
     return False
 def key(code):
@@ -132,5 +134,7 @@ def layout(nb=1):
     L["solo"], L["bypass"], L["harm"] = (x + 26, r1), (x + 56 + 33, r1), (x + 126 + 80, r1)
     L["type"] = lambda k: (68 + k * 82 + 39, r2)
     L["knob"] = lambda i, kn: (14 + min(86, (W - 28) / kn) / 2 + i * min(86, (W - 28) / kn), py + 130)
+    x = 68 + 7 * 82 + 10
+    L["lr"], L["ms"], L["mid"], L["side"], L["copy"] = (x + 22, r2), (x + 82, r2), (x + 154, r2), (x + 201, r2), (x + 278, r2)
     L["foot"] = (500, H - 13)
     return L

@@ -22,10 +22,13 @@ local function render(name, nfx, params)
 end
 local t0 = render("perf_vacio", 0, {})
 local function B(b, k) return 11 + 13 * b + k end
+local function S(b, k) return 65 + 13 * b + k end
 local cfg = {
   {"1 banda, cinta, 4x", {[B(0, 1)] = 1}},
   {"1 banda, duro, 3 etapas, 8x", {[5] = 2, [B(0, 1)] = 3, [B(0, 3)] = 3}},
   {"4 bandas, 4x", {[1] = 4}},
+  {"M/S 1 banda, cinta, 4x", {[63] = 1, [B(0, 1)] = 1, [S(0, 1)] = 1, [S(0, 12)] = 0}},
+  {"M/S 4 bandas, 4x", {[63] = 1, [1] = 4, [S(0, 12)] = 0, [S(1, 12)] = 0, [S(2, 12)] = 0, [S(3, 12)] = 0}},
   {"4 bandas, 8x", {[1] = 4, [5] = 2}},
   {"4 bandas, fuzz, 3 etapas, foco, 8x", {[1] = 4, [5] = 2, [B(0, 1)] = 5, [B(1, 1)] = 5, [B(2, 1)] = 5, [B(3, 1)] = 5,
     [B(0, 3)] = 3, [B(1, 3)] = 3, [B(2, 3)] = 3, [B(3, 3)] = 3, [B(0, 5)] = 6, [B(1, 5)] = 6, [B(2, 5)] = 6, [B(3, 5)] = 6}},

@@ -5,7 +5,7 @@ model(x, p) recibe la entrada (n x 2) y los sliders que cambian ({numero: valor}
 Sliders: 1 bandas, 2-4 cruces, 5 oversampling, 6 escuchar cambios, 7 salida, 8 compensar volumen, 9 preset,
 10 banda en pantalla; banda b (0..3) desde 11 + 13 b: +0 empuje, +1 tipo, +2 asimetria, +3 etapas, +4 foco (Hz),
 +5 foco (dB), +6 mezcla, +7 volumen, +8 solo armonicos, +9 pasa-altos de los armonicos, +10 armonicos (dB), +11 solo,
-+12 bypass."""
++12 bypass. 63 estereo (0 L/R, 1 Mid/Side), 64 canal en pantalla; side de la banda b desde 65 + 13 b, mismos campos."""
 import numpy as np
 from scipy.signal import lfilter
 
@@ -16,6 +16,10 @@ DEF = {1: 1, 2: 150, 3: 1500, 4: 6000, 5: 1, 6: 0, 7: 0, 8: 1, 9: 0, 10: 0}
 for _b in range(NB):
     for _k, _v in enumerate(BDEF): DEF[BS + BW * _b + _k] = _v
 def S(b, k): return BS + BW * b + k
+def SS(b, k): return 65 + BW * b + k      # los mismos 13 ajustes, del side
+DEF.update({63: 0, 64: 0})
+for _b in range(NB):
+    for _k, _v in enumerate(BDEF): DEF[SS(_b, _k)] = 1 if _k == 12 else _v
 VC = 0.35; VA = VC / np.sqrt(1 + VC * VC); VG = (1 + VC * VC) ** 1.5
 TYPES = ["Suave", "Cinta", "Valvula", "Duro", "Overdrive", "Fuzz", "Foldback"]
 
@@ -153,38 +157,46 @@ def comp_gain(g, ty, bias, stg):
     return float(np.clip(A / np.sqrt(2) / np.sqrt((y * y).mean()), 0.25, 63))
 
 
+def band_out(xb, q, L, K, autog):
+    """un canal o par de canales de una banda con sus 13 ajustes q; devuelve (salida, seca)"""
+    dcR = np.exp(-2 * np.pi * 10 / SR); dry = delay(xb, K)
+    if q[12]: return dry, dry
+    ty, bias, stg = int(q[1]), q[2], int(q[3]); g = 10 ** (q[0] / 20)
+    harm = int(q[8])
+    comp = comp_gain(g, ty, bias, stg) if autog and not harm else 1.0
+    v = xb
+    if q[5] != 0: v = filt(c_bell(q[4], q[5]), v)
+    s = saturate(g * v, lambda u: chain(u, ty, bias, stg), L) * (comp / g)
+    if q[5] != 0: s = filt(c_bell(q[4], -q[5]), s)
+    if harm:
+        if harm == 2: hh = filt(c_hp(q[9], 1.3065630), filt(c_hp(q[9], 0.5411961), s))
+        else: hh = filt(c_hp(q[9], 0.70710678), s)
+        out = dry + 10 ** (q[10] / 20) * hh
+    else:
+        if bias > 0 or ty in (2, 4, 5): s = lfilter([1, -1], [1, -dcR], s, axis=0)
+        wm = q[6] / 100; out = dry * (1 - wm) + s * wm
+    return out * 10 ** (q[7] / 20), dry
+
+
 def model(x, p_, bands_out=False):
+    """con p[63] = 1 (Mid/Side) los ajustes de cada banda valen para el mid y los de SS(b, k) para el side"""
     p = dict(DEF); p.update(p_)
     L = {0: 0, 1: 4, 2: 8}[int(p[5])]; K = OSLAT if L else 0
-    n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))])
-    dcR = np.exp(-2 * np.pi * 10 / SR)
-    bands = split(x, p); nb = len(bands)
-    anysolo = any(p[S(b, 11)] for b in range(nb))
-    y = np.zeros_like(x); dryt = np.zeros_like(x)
-    for b, xb in enumerate(bands):
-        dry = delay(xb, K)
-        q = [p[S(b, k)] for k in range(BW)]
-        if q[12]: out = dry
-        else:
-            ty, bias, stg = int(q[1]), q[2], int(q[3]); g = 10 ** (q[0] / 20)
-            harm = int(q[8])
-            comp = comp_gain(g, ty, bias, stg) if p[8] and not harm else 1.0
-            v = xb
-            if q[5] != 0: v = filt(c_bell(q[4], q[5]), v)
-            s = saturate(g * v, lambda u: chain(u, ty, bias, stg), L) * (comp / g)
-            if q[5] != 0: s = filt(c_bell(q[4], -q[5]), s)
-            if harm:
-                if harm == 2: hh = filt(c_hp(q[9], 1.3065630), filt(c_hp(q[9], 0.5411961), s))
-                else: hh = filt(c_hp(q[9], 0.70710678), s)
-                out = dry + 10 ** (q[10] / 20) * hh
-            else:
-                if bias > 0 or ty in (2, 4, 5): s = lfilter([1, -1], [1, -dcR], s, axis=0)
-                wm = q[6] / 100; out = dry * (1 - wm) + s * wm
-            out = out * 10 ** (q[7] / 20)
-        if anysolo and not q[11]: continue
-        y += out; dryt += dry
-    G = 10 ** (p[7] / 20); y = y * G
-    if p[6]: y = y - dryt * G
+    ms = p[63] > 0; n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))])
+    chans = [((x[:, :1] + x[:, 1:]) / 2, S), ((x[:, :1] - x[:, 1:]) / 2, SS)] if ms else [(x, S)]
+    nb = int(p[1]); anysolo = any(p[f(b, 11)] for _, f in chans for b in range(nb))
+    ys, ds = [], []
+    for xc, f in chans:
+        y = np.zeros_like(xc); d = np.zeros_like(xc)
+        for b, xb in enumerate(split(xc, p)):
+            q = [p[f(b, k)] for k in range(BW)]
+            out, dry = band_out(xb, q, L, K, p[8])
+            if anysolo and not q[11]: continue
+            y += out; d += dry
+        ys.append(y); ds.append(d)
+    dec = lambda c: np.concatenate([c[0] + c[1], c[0] - c[1]], 1) if ms else c[0]
+    G = 10 ** (p[7] / 20); y = dec(ys) * G
+    if p[6]: y = y - dec(ds) * G
     return y[K:K + n0]
 
 
