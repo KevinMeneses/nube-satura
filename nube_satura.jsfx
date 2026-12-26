@@ -1067,19 +1067,26 @@ loop(9,
 _b = 0;
 loop(unb,
   _xa = _b == 0 ? hx : f2x(ucross(_b - 1)); _xb = _b == unb - 1 ? hx + hgw : f2x(ucross(_b));
-  _byp = slider(ubsl(_b, 12)); _solo = slider(ubsl(_b, 11));
+  // en Mid/Side: la banda elegida muestra el canal en pantalla; las demas, los canales que estan saturando
+  _all = ums && _b != usel; _om = !slider(11 + 13 * _b + 12); _os = !slider(65 + 13 * _b + 12);
+  _byp = _all ? !_om && !_os : slider(ubsl(_b, 12));
+  _solo = _all ? slider(11 + 13 * _b + 11) || slider(65 + 13 * _b + 11) : slider(ubsl(_b, 11));
+  _q = _all ? ( _om ? 11 : 65 ) + 13 * _b : ubsl(_b, 0);       // de donde salen el tipo y el empuje del rotulo
   _byp ? gfx_set(0.5, 0.5, 0.55, 0.08) : band_rgb(_b, _b == usel ? 0.26 : 0.12);
   gfx_rect(_xa, fy, _xb - _xa, fmh, 1);
   _b == usel ? ( band_rgb(_b, 1); gfx_rect(_xa, fy, _xb - _xa, 3 * SC, 1); );
   // lo que agrega la banda (maximo reciente), como barra desde abajo
-  _ad = a2db(BADD[_b + (usd ? 4 : 0)]); BADD[_b] *= 0.85; BADD[_b + 4] *= 0.85;
+  _ad = a2db(_all ? max(BADD[_b], BADD[_b + 4]) : BADD[_b + (usd ? 4 : 0)]); BADD[_b] *= 0.85; BADD[_b + 4] *= 0.85;
   _ad > -60 ? ( band_rgb(_b, 0.55); _hb = (fmh - 22 * SC) * clamp((_ad + 60) / 60, 0, 1);
     gfx_rect(_xa + 4 * SC, fy + fmh - 18 * SC - _hb, max(_xb - _xa - 8 * SC, 2 * SC), _hb, 1); );
   _xb - _xa > 60 * SC ? (
     fnt(4); _b == usel ? band_rgb(_b, 1) : gfx_set(0.80, 0.82, 0.88, 1);
-    _byp ? sprintf(#s, "%d  BYPASS", _b + 1) :
-      slider(ubsl(_b, 8)) ? sprintf(#s, "%d  %s +%.0f  ARMONICOS", _b + 1, type_name(slider(ubsl(_b, 1))), slider(ubsl(_b, 0))) :
-      sprintf(#s, "%d  %s +%.0f", _b + 1, type_name(slider(ubsl(_b, 1))), slider(ubsl(_b, 0)));
+    sprintf(#s, "%d  ", _b + 1);
+    ums && !(_all && _byp) ? strcat(#s, _all ? ( _om && _os ? "MID + SIDE" : _om ? "MID  " : "SIDE  " ) : usd ? "SIDE  " : "MID  ");
+    _byp ? strcat(#s, "BYPASS") : !(_all && _om && _os) ? (
+      sprintf(#s2, "%s +%.0f", type_name(slider(_q + 1)), slider(_q)); strcat(#s, #s2);
+      slider(_q + 8) ? strcat(#s, "  ARMONICOS");
+    );
     _solo ? strcat(#s, "  SOLO");
     gfx_x = _xa + 6 * SC; gfx_y = fy + 7 * SC; gfx_drawstr(#s, 4, _xb - 4 * SC, fy + 21 * SC);
   );
