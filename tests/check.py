@@ -3,7 +3,7 @@ Sale con codigo 1 si algo falla. Los parametros de cada caso salen de tests/out/
 import numpy as np, soundfile as sf, pathlib, sys
 from scipy import signal as sg
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from proto import model, saturate, saturate_kaiser, chain, NAMES, TYPES, SR, OSLAT
+from proto import SS, model, saturate, saturate_kaiser, chain, NAMES, TYPES, SR, OSLAT
 D = pathlib.Path(__file__).parent / "out"; S = pathlib.Path(__file__).parent / "signals"
 def a(db): return 10 ** (db / 20)
 def db(x): return 20 * np.log10(np.abs(x) + 1e-15)
@@ -57,8 +57,9 @@ for p in sorted(D.glob("*.wav")):
         fails += 1; print("MAL", p.stem, "tiene NaN o pasa de +12 dBFS")
 
 def src_of(name):
-    return "808" if name in ("m_harm12", "m_harm24", "phone808") else "s50_m6" if name.startswith("fund") else \
-        "burst" if name.startswith("latency") else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
+    if name.startswith("demo"): return {"24": "f_master", "25": "f_synth", "26": "f_bateria", "27": "f_voces"}[name[4:6]]
+    return "808" if name in ("m_harm12", "m_harm24", "phone808") or name.startswith("ms_mono") else "s50_m6" if name.startswith("fund") else \
+        "burst" if name.startswith(("latency", "ms_latency")) else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
 
 print("\n-- contra el modelo en numpy (mismo algoritmo, muestra a muestra)")
 worst, nm, wname = -400, 0, ""
@@ -71,7 +72,7 @@ for name, p in PARAMS.items():
 if nm: print(f"{'OK ' if worst <= -100 else 'MAL'} {nm} renders contra el modelo: peor diferencia {worst:.1f} dB ({wname})")
 
 print("\n-- teoria")
-for name in ("latency_os", "latency_off", "latency_b4"):
+for name in ("latency_os", "latency_off", "latency_b4", "ms_latency"):
     if not has(name): continue
     # desfase contra la entrada por correlacion (el filtro de fase lineal deja un pre-eco minimo antes del borde)
     y, x = load(name)[SR - 2000:SR + 4000, 0], sig("burst")[SR - 2000:SR + 4000, 0]
@@ -79,7 +80,7 @@ for name in ("latency_os", "latency_off", "latency_b4"):
     on = np.argmax(np.abs(load(name)[:, 0]) > 1e-3)
     print(f"    {name}: desfase {lag} muestras; supera -60 dBFS en la muestra {on} (la rafaga empieza en 48000)")
     # con bandas, los cruces giran la fase (pasa-todo): la correlacion se corre aunque no haya latencia; vale el inicio
-    if (name != "latency_b4" and lag != 0) or on != 48000:
+    if (name not in ("latency_b4", "ms_latency") and lag != 0) or on != 48000:
         fails += 1; print("MAL", name, "la latencia no se compensó")
 if has("null_mix0"): inrange("1 banda con mezcla 0 = entrada (dB)", db(np.abs(load("null_mix0") - sig("music")[:len(load("null_mix0"))]).max()), -400, -140)
 if has("null_bypass4"):
@@ -91,6 +92,15 @@ if has("null_bypass4"):
     byp = {1: 4, 2: 120, 3: 1000, 4: 6000, 5: 0, **{11 + 13 * b + 12: 1 for b in range(4)}}   # las 4 bandas en bypass
     H = np.abs(np.fft.rfft(model(imp, byp)[:, 0]))
     inrange("4 bandas en bypass: respuesta plana (desvio maximo dB, todo el espectro)", np.max(np.abs(db(H[1:]))), 0, 0.001)
+if has("ms_null"):
+    y = load("ms_null"); inrange("Mid/Side con todo en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
+if has("ms_mono_ms"):
+    y, z = load("ms_mono_ms"), load("ms_mono_lr"); x = sig("808")[:len(y)]
+    inrange("la fuente de la prueba mono es mono (dB)", db(np.abs(x[:, 0] - x[:, 1]).max()), -400, -200)
+    inrange("mono: Mid/Side = L/R aunque el side sature a +36 dB", db(np.abs(y - z).max()), -400, -140)
+if has("ms_1") and "ms_1" in PARAMS:   # la suma mono de la salida solo depende del mid: cambiar el side no la mueve
+    y = load("ms_1"); x = sig("music")[:len(y)]; q = dict(PARAMS["ms_1"]); q[SS(0, 12)] = 1
+    inrange("saturar el side no cambia la suma mono (dB)", db(np.abs((y - model(x, q)).mean(1))[:-100].max()), -400, -140)
 x = sig("s50_m6")
 if has("fund_24"):
     y = load("fund_24"); df = tone(y[:, 0], 50) - tone(x[:, 0], 50)
@@ -135,7 +145,7 @@ if has("alias_music_os") and has("alias_music_off"):
 
 print("\n-- presets (musica)")
 xm = sig("music")
-for k in range(1, 24):
+for k in range(1, 28):
     if not has(f"preset{k}"): continue
     y = load(f"preset{k}"); x = xm[:len(y)]
     print(f"    {k:2d} {NAMES[k - 1]:40s} pico {db(np.abs(y).max()):6.1f} dBFS   LUFS {lufs(y) - lufs(x):+5.1f} (contra la entrada)")

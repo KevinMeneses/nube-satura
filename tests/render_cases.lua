@@ -8,7 +8,7 @@ os.execute('mkdir -p "' .. OUT .. '"')
 local logf = io.open(OUT .. "/log.txt", "w")
 local function log(...) local t = {} for _, v in ipairs({...}) do t[#t+1] = tostring(v) end logf:write(table.concat(t, " "), "\n") logf:flush() end
 local function B(b, k) return 11 + 13 * b + k end
-local function P(t) return t end
+local function S(b, k) return 65 + 13 * b + k end   -- los del side
 
 -- {nombre, señal, parámetros (número de slider = valor), segundos}
 local CASES = {
@@ -27,6 +27,21 @@ local CASES = {
   {"m_delta", "music.wav", {[1] = 2, [2] = 300, [6] = 1, [B(0, 0)] = 12, [B(1, 0)] = 12, [B(1, 1)] = 3}, 8},
   {"m_harm12", "808.wav", {[1] = 2, [2] = 150, [B(0, 0)] = 12, [B(0, 1)] = 2, [B(0, 8)] = 1, [B(0, 9)] = 90, [B(0, 10)] = 3, [B(1, 12)] = 1}, 8},
   {"m_harm24", "808.wav", {[1] = 2, [2] = 120, [5] = 0, [B(0, 0)] = 12, [B(0, 1)] = 3, [B(0, 2)] = 0.2, [B(0, 8)] = 2, [B(0, 9)] = 100, [B(1, 12)] = 1}, 8},
+  -- Mid/Side contra el modelo: curvas distintas por canal, foco, armonicos, bypass y solo cruzados
+  {"ms_1", "music.wav", {[63] = 1, [B(0, 0)] = 12, [B(0, 1)] = 1, [S(0, 12)] = 0, [S(0, 0)] = 20, [S(0, 1)] = 5, [S(0, 3)] = 2}, 8},
+  {"ms_off_os", "music.wav", {[63] = 1, [5] = 0, [B(0, 0)] = 18, [B(0, 1)] = 3, [S(0, 12)] = 0, [S(0, 0)] = 12, [S(0, 1)] = 2, [S(0, 2)] = 0.3}, 8},
+  {"ms_foco8", "music.wav", {[63] = 1, [5] = 2, [B(0, 0)] = 18, [B(0, 1)] = 4, [B(0, 4)] = 900, [B(0, 5)] = 6, [S(0, 12)] = 0, [S(0, 0)] = 15,
+                             [S(0, 1)] = 6, [S(0, 4)] = 3000, [S(0, 5)] = -6, [S(0, 6)] = 50, [S(0, 7)] = 3}, 8},
+  {"ms_b4", "music.wav", {[63] = 1, [1] = 4, [2] = 120, [3] = 1000, [4] = 6000, [7] = -2, [B(0, 8)] = 2, [B(0, 0)] = 12, [B(1, 12)] = 1, [B(2, 0)] = 9,
+                          [B(3, 1)] = 1, [S(1, 12)] = 0, [S(1, 0)] = 18, [S(1, 1)] = 4, [S(2, 12)] = 0, [S(2, 8)] = 1, [S(2, 0)] = 12, [S(2, 9)] = 1500, [S(2, 10)] = 4,
+                          [S(3, 12)] = 0, [S(3, 0)] = 24, [S(3, 1)] = 1, [S(3, 6)] = 60}, 8},
+  {"ms_solo", "music.wav", {[63] = 1, [1] = 2, [2] = 800, [B(0, 0)] = 12, [S(1, 12)] = 0, [S(1, 0)] = 18, [S(1, 11)] = 1}, 8},
+  {"ms_delta", "music.wav", {[63] = 1, [6] = 1, [1] = 2, [2] = 300, [B(0, 0)] = 12, [S(1, 12)] = 0, [S(1, 0)] = 18}, 8},
+  -- Mid/Side, teoria
+  {"ms_null", "music.wav", {[63] = 1, [B(0, 12)] = 1}, 8},
+  {"ms_mono_ms", "808.wav", {[63] = 1, [B(0, 0)] = 18, [B(0, 1)] = 5, [S(0, 12)] = 0, [S(0, 0)] = 36, [S(0, 1)] = 5, [S(0, 2)] = 0.4}, 8},
+  {"ms_mono_lr", "808.wav", {[B(0, 0)] = 18, [B(0, 1)] = 5}, 8},
+  {"ms_latency", "burst.wav", {[63] = 1, [5] = 2, [1] = 4, [S(0, 12)] = 0, [S(1, 12)] = 0, [S(2, 12)] = 0, [S(3, 12)] = 0}},
   -- teoria
   {"null_bypass4", "music.wav", {[1] = 4, [2] = 120, [3] = 1000, [4] = 6000, [B(0, 12)] = 1, [B(1, 12)] = 1, [B(2, 12)] = 1, [B(3, 12)] = 1}, 8},
   {"null_mix0", "music.wav", {[B(0, 0)] = 36, [B(0, 1)] = 5, [B(0, 6)] = 0}, 8},
@@ -45,7 +60,12 @@ for t = 0, 6 do
   end
   CASES[#CASES + 1] = {"alias18_7019_t" .. t .. "_os2", "s7019_m6.wav", {[8] = 0, [B(0, 0)] = 18, [B(0, 1)] = t, [5] = 2}}
 end
-for p = 1, 23 do CASES[#CASES + 1] = {"preset" .. p, "music.wav", {[PRESET] = p}, 8} end
+for p = 1, 27 do CASES[#CASES + 1] = {"preset" .. p, "music.wav", {[PRESET] = p}, 8} end
+-- para escuchar los presets Mid/Side con su fuente (tests/make_fuentes_ms.py); solo con NUBE_CASE=demo. d = lo que agrega
+for p, f in pairs({[24] = "f_master", [25] = "f_synth", [26] = "f_bateria", [27] = "f_voces"}) do
+  CASES[#CASES + 1] = {"demo" .. p, f .. ".wav", {[PRESET] = p}}
+  CASES[#CASES + 1] = {"demo" .. p .. "d", f .. ".wav", {[PRESET] = p, [6] = 1}}
+end
 
 reaper.Main_OnCommand(40859, 0) -- nueva pestaña
 reaper.GetSetProjectInfo(0, "PROJECT_SRATE", 48000, true)
@@ -60,7 +80,7 @@ log("fx", FX)
 
 for _, c in ipairs(CASES) do
   local name, src, params, secs = c[1], c[2], c[3], c[4] or 30
-  local sel = not only
+  local sel = not only and not name:find("^demo")
   if only then for pat in only:gmatch("[^,]+") do if name:find(pat) then sel = true end end end
   if sel then
     local s = reaper.PCM_Source_CreateFromFile(ROOT .. "/signals/" .. src)
@@ -87,7 +107,7 @@ for _, c in ipairs(CASES) do
     reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", name, true)
     reaper.Main_OnCommand(42230, 0)
     local vals = {}
-    for k = 1, 62 do vals[#vals + 1] = string.format("%d=%g", k, reaper.TrackFX_GetParam(tr, fx, k - 1)) end
+    for k = 1, 116 do vals[#vals + 1] = string.format("%d=%g", k, reaper.TrackFX_GetParam(tr, fx, k - 1)) end
     log("caso", name, table.concat(vals, " "))
   end
 end

@@ -96,11 +96,12 @@ def down(ch, L):
 
 def branch(L):
     a = channel(0, L) + channel(1, L)
-    a += ["    // la curva: residuo r = u - curva(u) de las L muestras (un solo lugar en el codigo)",
+    a += ["    // la curva: residuo r = u - curva(u) de las L muestras; en Mid/Side el segundo canal cambia de curva",
           f"    t = 0; loop({L},",
-          f"      i = ({L} * cw + t) & 63;",
-          "      r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;",
-          "      r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;",
+          f"      i = ({L} * cw + t) & 63; r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;",
+          "      t += 1;", "    );", "    ms ? side_curve();",
+          f"    t = 0; loop({L},",
+          f"      i = ({L} * cw + t) & 63; r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;",
           "      t += 1;", "    );"]
     a += down(0, L) + down(1, L)
     return "\n".join(a)

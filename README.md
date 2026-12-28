@@ -13,8 +13,13 @@ hard, **overdrive** (asymmetric pedal clipping), **fuzz** (near-square clipping 
 series, a **focus** EQ that boosts a frequency before the curve and removes it after (so that zone breaks up first
 without changing the clean tone), mix, level, solo, bypass and a **harmonics only** option (adds just what the
 saturation creates, without the fundamental: an 808 is heard on a phone while the sub stays untouched). Optional
-automatic gain compensation, 4x or 8x internal oversampling (24 samples of latency). 23 presets for 808s, bass, vocals,
-drums, master, multiband and overdrive.
+automatic gain compensation, 4x or 8x internal oversampling (33 samples of latency). 27 presets for 808s, bass, vocals,
+drums, master, multiband, overdrive and mid/side.
+
+**Mid/Side** (2.1): switch from L/R to Mid/Side and every band gets a second full set of settings for the sides, so the
+center can stay clean while the sides go through tape, or the other way around. The same knobs show the mid or the side,
+and one button copies a band's settings to the other channel. Whatever you do to the sides never changes the mono sum.
+Projects saved with 2.0 open in L/R and sound the same.
 
 Version 2.0 replaces the three modes of 1.x: *sub harmonics* is now a preset (two bands, the low one in harmonics
 only), and *old radio / lo-fi* will move to its own plugin (Nube Lofi). Projects saved with 1.x do not load their
@@ -72,6 +77,20 @@ Satura la banda, le quita la fundamental con un pasa-altos (12 dB/oct, o 24 dB/o
 solo esos armónicos a la banda original con el volumen de *Armónicos*. Es lo que hacía el modo "Armónicos del sub":
 con la banda grave así y la de arriba en bypass, el sub queda igual y se le agrega lo que un parlante chico sí suena.
 
+### Mid/Side
+El botón **L / R | Mid / Side** (a la derecha de los tipos) cambia qué se satura. En L/R los dos canales pasan por los
+mismos ajustes. En Mid/Side el plugin separa el centro, M = (L + R) / 2, y los lados, S = (L − R) / 2, satura cada uno con
+sus ajustes y al final vuelve a L = M + S, R = M − S.
+- Cada banda tiene los 13 ajustes repetidos para el side: tipo, empuje, asimetría, etapas, foco, mezcla, volumen, solo
+  armónicos (con su pasa-altos y su nivel), solo y bypass. Las bandas, los cortes, el oversampling, *Compensar volumen* y
+  *Salida* son comunes.
+- **Mid | Side** elige qué canal muestran las perillas. **Copiar a Side / Copiar a Mid** pasa los ajustes de la banda en
+  pantalla al otro canal.
+- El side arranca en bypass: al cambiar a Mid/Side primero solo se satura el centro.
+- En el mapa, la banda elegida muestra el canal en pantalla; las demás dicen qué canales saturan (MID, SIDE, MID + SIDE, o
+  BYPASS si ninguno).
+- Lo que se le haga al side no cambia la suma mono: en un parlante mono solo se oye el mid.
+
 ### Oversampling
 4x u 8x propio, por banda, en etapas de 2x con filtros de medio-banda de fase lineal (51 coeficientes a 96 kHz: plano
 hasta 20 kHz, −64 dB desde 28 kHz; 23 y 15 coeficientes a 192 y 384 kHz). La parte lineal pasa intacta y solo el
@@ -98,6 +117,7 @@ grave.
 | Cortes entre bandas | Arrastra las líneas del mapa de bandas; doble clic = valor por defecto |
 | Elegir banda | Clic en su zona del mapa o en su botón |
 | Perillas | Arrastra arriba/abajo o usa la rueda; **Shift** = fino; **doble clic** = valor por defecto |
+| Mid/Side | Botones a la derecha de los tipos: *L / R* o *Mid / Side*; luego *Mid*, *Side* y *Copiar* |
 | Oversampling | Botón de arriba: sin / 4x / 8x |
 | Presets | Botón *Presets* o clic derecho en la gráfica |
 | Reiniciar máximos | Clic en los medidores |
@@ -128,6 +148,10 @@ grave.
 | Overdrive - pedal | Overdrive +24, asimetría 0.1, foco 900 Hz +6 |
 | Fuzz - total | Fuzz +36, 2 etapas |
 | Master multibanda - pegamento | 4 bandas (120 / 1000 / 6000): cinta y válvula suaves, mezclas de 60 a 100 % |
+| Master - centro limpio / lados cinta | Mid/Side, corte 250: mid intacto; side cinta +20 con foco en 2.5 kHz |
+| Synth ancho - lados sucios | Mid/Side, corte 250: mid válvula +4; side overdrive +28, foco 1.8 kHz, mezcla 65 % |
+| Bus de bateria - centro pegado / aire a los lados | Mid/Side, corte 3 kHz: mid cinta +6 / +3; side solo arriba, válvula +24, mezcla 70 % |
+| Voces dobladas - lados valvula | Mid/Side, corte 300: mid intacto; side válvula +24, foco 2.5 kHz, mezcla 70 % |
 | Por defecto | 1 banda, suave +6, 4x, volumen compensado |
 
 ## Pruebas
@@ -139,6 +163,9 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
 - **Contra un modelo en numpy** del mismo algoritmo (`tests/proto.py`), muestra a muestra: las 7 curvas, sin OS / 4x /
   8x, 2, 3 y 4 bandas (con los cortes desordenados), etapas, foco, sin compensación, solo, escuchar cambios, solo
   armónicos 12 y 24 dB/oct y los presets: peor diferencia −150 dB.
+- **Mid/Side**: contra el modelo con ajustes distintos en cada canal (sin OS, 4x, 8x, 4 bandas, foco, armónicos, solo y
+  escuchar cambios). Todo en bypass = entrada (−300 dB); un 808 mono sale igual que en L/R aunque el side sature a +36 dB;
+  saturar el side no cambia la suma mono (−163 dB). El estado guardado con la 2.0 carga sin diferencias.
 - **Cruces**: 4 bandas en bypass = entrada con la misma energía (±0.01 dB) y respuesta plana (el modelo con un impulso:
   0.000 dB de desvío).
 - **La fundamental no se toca**: seno de 50 Hz, solo armónicos 24 dB/oct con +12 dB: la fundamental cambia +0.07 dB;
@@ -165,11 +192,12 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
   0 = entrada exacta (−300 dB).
 - CPU (% de un núcleo por instancia; `tests/run.sh var`, 2 instancias, 30 s): 1 banda 4x 2.5 %, 1 banda duro con 3
   etapas 8x 14 %, 4 bandas 4x 15 %, 4 bandas 8x 26 %, 4 bandas fuzz con 3 etapas y foco 8x 63 %. Cada banda tiene su
-  propio oversampling: con muchas bandas, mejor 4x. (Con un solo filtro Kaiser y bucles eran 5.5 / 22 / 26 / 53 / 90 %.)
+  propio oversampling: con muchas bandas, mejor 4x. Mid/Side cuesta lo mismo que L/R
+  (4 bandas 4x: 15.7 % contra 15.5 %). (Con un solo filtro Kaiser y bucles eran 5.5 / 22 / 26 / 53 / 90 %.)
 - `tests/ui_test.py`: la interfaz con el mouse de verdad (cliclick y eventos CGEvent) en un REAPER propio: cantidad de
   bandas, pestañas y mapa, los 7 tipos, solo / bypass / armónicos, perillas (arrastrar, doble clic, rueda), arrastrar la
-  gráfica y los cruces (con tope), oversampling, escuchar cambios, compensar volumen y el menú de presets; cada acción se
-  verifica leyendo los sliders (48 comprobaciones). No hay que tocar el mouse mientras corre (unos 4 minutos).
+  gráfica y los cruces (con tope), oversampling, escuchar cambios, compensar volumen, Mid/Side (perillas del side en las 4 bandas, copiar) y el menú de presets; cada acción se
+  verifica leyendo los sliders (77 comprobaciones). No hay que tocar el mouse mientras corre (unos 5 minutos).
 
 Los casos con música usan grabaciones propias que no están en el repo (`tests/signals/`, las crea
 `tests/make_signals.py` desde el premaster de Nube baja y la librería de 808); sin ellas esos casos no se pueden correr.
@@ -178,7 +206,7 @@ Los casos con música usan grabaciones propias que no están en el repo (`tests/
 
 - Cadena por banda: [foco +] → empuje → curva × etapas (directa o a 4x/8x) → ÷ empuje × compensación → [foco −] →
   [solo armónicos: pasa-altos → suma a la banda] / [mezcla, con quita-continua de 10 Hz si la curva es asimétrica] →
-  volumen. Las bandas se suman (las que están en solo, si hay alguna) → salida.
+  volumen. En Mid/Side se codifica antes de los cruces y se decodifica al sumar las bandas. Las bandas se suman (las que están en solo, si hay alguna) → salida.
 - Cruces de 4 bandas: corte del medio primero; los graves pasan por el pasa-todo del corte alto y los agudos por el del
   corte bajo antes de partirse, así las cuatro quedan con la misma fase.
 - Oversampling: r = u − curva(u) con u = la señal subida a L x en etapas de 2x (medio-banda: la mitad de los
