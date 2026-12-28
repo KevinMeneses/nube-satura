@@ -207,7 +207,9 @@ NAMES = ["Pies en la arena - kick largo", "808 - que se oiga en el celular", "80
          "Bus de bateria - cinta", "Snare / clap - crunch", "Melodia - calidez",
          "808 - grave limpio, medios rotos", "808 rage - distorsion total", "808 rage - foldback",
          "Voz - cuerpo limpio, presencia saturada", "Voz distorsionada", "Guitarra / synth sucio", "Overdrive - pedal",
-         "Fuzz - total", "Master multibanda - pegamento", "Por defecto"]
+         "Fuzz - total", "Master multibanda - pegamento", "Por defecto",
+         "Master - centro limpio, lados cinta", "Synth ancho - lados sucios",
+         "Bus de bateria - centro pegado, aire a los lados", "Voces dobladas - lados valvula"]
 
 
 def preset(n):
@@ -217,6 +219,8 @@ def preset(n):
                   S(b, 8): hm, S(b, 9): hp, S(b, 10): hd})
     def byp(b): p[S(b, 12)] = 1
     def glob(nb=1, c1=150, c2=1500, c3=6000, out=0, comp=1): p.update({1: nb, 2: c1, 3: c2, 4: c3, 7: out, 8: comp})
+    def side(b, *v):
+        p[63] = 1; p.update({SS(b, k): x for k, x in enumerate(v)}); p[SS(b, 12)] = 0
     # armonicos del sub: banda de abajo saturada, solo armonicos; la de arriba intacta
     def sub(c, t, e, a, hp, sl, hd): glob(2, c); band(0, e, t, a, hm=1 + sl, hp=hp, hd=hd); byp(1)
     T = {1: lambda: sub(150, 0, 6, 0.4, 90, 0, 0),
@@ -241,5 +245,9 @@ def preset(n):
          20: lambda: (glob(out=-1), band(0, 24, 4, 0.1, 1, 900, 6)),
          21: lambda: (glob(out=-3), band(0, 36, 5, 0, 2)),
          22: lambda: (glob(4, 120, 1000, 6000), band(0, 3, 1, 0.1), band(1, 2, 1), band(2, 3, 2, mx=70), band(3, 2, 1, mx=60)),
-         23: lambda: None}
+         23: lambda: None,
+         24: lambda: (glob(2, 250), byp(0), byp(1), side(1, 20, 1, .1, 1, 2500, 3, 100, -1.5)),
+         25: lambda: (glob(2, 250), byp(0), band(1, 4, 2), side(1, 28, 4, .1, 1, 1800, 4, 65, -1.5)),
+         26: lambda: (glob(2, 3000), band(0, 6, 1, .1, mx=70), band(1, 3, 1, mx=70), side(1, 24, 2, 0, 1, 7000, 3, 70, -2)),
+         27: lambda: (glob(2, 300), byp(0), byp(1), side(1, 24, 2, 0, 1, 2500, 4, 70, -1))}
     T[n](); return p

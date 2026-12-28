@@ -4,3 +4,4 @@ tests/signals/
 __pycache__/
 .DS_Store
 .claude/
+demos/

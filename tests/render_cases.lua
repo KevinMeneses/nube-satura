@@ -60,7 +60,12 @@ for t = 0, 6 do
   end
   CASES[#CASES + 1] = {"alias18_7019_t" .. t .. "_os2", "s7019_m6.wav", {[8] = 0, [B(0, 0)] = 18, [B(0, 1)] = t, [5] = 2}}
 end
-for p = 1, 23 do CASES[#CASES + 1] = {"preset" .. p, "music.wav", {[PRESET] = p}, 8} end
+for p = 1, 27 do CASES[#CASES + 1] = {"preset" .. p, "music.wav", {[PRESET] = p}, 8} end
+-- para escuchar los presets Mid/Side con su fuente (tests/make_fuentes_ms.py); solo con NUBE_CASE=demo. d = lo que agrega
+for p, f in pairs({[24] = "f_master", [25] = "f_synth", [26] = "f_bateria", [27] = "f_voces"}) do
+  CASES[#CASES + 1] = {"demo" .. p, f .. ".wav", {[PRESET] = p}}
+  CASES[#CASES + 1] = {"demo" .. p .. "d", f .. ".wav", {[PRESET] = p, [6] = 1}}
+end
 
 reaper.Main_OnCommand(40859, 0) -- nueva pestaña
 reaper.GetSetProjectInfo(0, "PROJECT_SRATE", 48000, true)
@@ -75,7 +80,7 @@ log("fx", FX)
 
 for _, c in ipairs(CASES) do
   local name, src, params, secs = c[1], c[2], c[3], c[4] or 30
-  local sel = not only
+  local sel = not only and not name:find("^demo")
   if only then for pat in only:gmatch("[^,]+") do if name:find(pat) then sel = true end end end
   if sel then
     local s = reaper.PCM_Source_CreateFromFile(ROOT .. "/signals/" .. src)

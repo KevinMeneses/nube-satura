@@ -57,6 +57,7 @@ for p in sorted(D.glob("*.wav")):
         fails += 1; print("MAL", p.stem, "tiene NaN o pasa de +12 dBFS")
 
 def src_of(name):
+    if name.startswith("demo"): return {"24": "f_master", "25": "f_synth", "26": "f_bateria", "27": "f_voces"}[name[4:6]]
     return "808" if name in ("m_harm12", "m_harm24", "phone808") or name.startswith("ms_mono") else "s50_m6" if name.startswith("fund") else \
         "burst" if name.startswith(("latency", "ms_latency")) else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
 
@@ -97,7 +98,7 @@ if has("ms_mono_ms"):
     y, z = load("ms_mono_ms"), load("ms_mono_lr"); x = sig("808")[:len(y)]
     inrange("la fuente de la prueba mono es mono (dB)", db(np.abs(x[:, 0] - x[:, 1]).max()), -400, -200)
     inrange("mono: Mid/Side = L/R aunque el side sature a +36 dB", db(np.abs(y - z).max()), -400, -140)
-if has("ms_1"):   # la suma mono de la salida solo depende del mid: cambiar el side no la mueve
+if has("ms_1") and "ms_1" in PARAMS:   # la suma mono de la salida solo depende del mid: cambiar el side no la mueve
     y = load("ms_1"); x = sig("music")[:len(y)]; q = dict(PARAMS["ms_1"]); q[SS(0, 12)] = 1
     inrange("saturar el side no cambia la suma mono (dB)", db(np.abs((y - model(x, q)).mean(1))[:-100].max()), -400, -140)
 x = sig("s50_m6")
@@ -144,7 +145,7 @@ if has("alias_music_os") and has("alias_music_off"):
 
 print("\n-- presets (musica)")
 xm = sig("music")
-for k in range(1, 24):
+for k in range(1, 28):
     if not has(f"preset{k}"): continue
     y = load(f"preset{k}"); x = xm[:len(y)]
     print(f"    {k:2d} {NAMES[k - 1]:40s} pico {db(np.abs(y).max()):6.1f} dBFS   LUFS {lufs(y) - lufs(x):+5.1f} (contra la entrada)")

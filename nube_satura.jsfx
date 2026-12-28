@@ -12,7 +12,7 @@ slider5:1<0,2,1{Apagado,4x,8x}>-Oversampling
 slider6:0<0,1,1{Normal,Solo lo que agrega}>-Escuchar cambios
 slider7:0<-24,12,0.1>-Salida (dB)
 slider8:1<0,1,1{Apagada,Automatica}>-Compensar volumen
-slider9:0<0,23,1{-,Pies en la arena - kick largo,808 - que se oiga en el celular,808 drill - armonicos fuertes,808 reggaeton / dembow - calido,Bajo / reese - presencia,Bus de bajos (kick + 808),Master - cinta suave,Master lo-fi / chill,Voz rap - valvula,Voz drill - agresiva,Bus de bateria - cinta,Snare / clap - crunch,Melodia - calidez,808 - grave limpio / medios rotos,808 rage - distorsion total,808 rage - foldback,Voz - cuerpo limpio / presencia saturada,Voz distorsionada,Guitarra / synth sucio,Overdrive - pedal,Fuzz - total,Master multibanda - pegamento,Por defecto}>-Cargar preset
+slider9:0<0,27,1{-,Pies en la arena - kick largo,808 - que se oiga en el celular,808 drill - armonicos fuertes,808 reggaeton / dembow - calido,Bajo / reese - presencia,Bus de bajos (kick + 808),Master - cinta suave,Master lo-fi / chill,Voz rap - valvula,Voz drill - agresiva,Bus de bateria - cinta,Snare / clap - crunch,Melodia - calidez,808 - grave limpio / medios rotos,808 rage - distorsion total,808 rage - foldback,Voz - cuerpo limpio / presencia saturada,Voz distorsionada,Guitarra / synth sucio,Overdrive - pedal,Fuzz - total,Master multibanda - pegamento,Por defecto,Master - centro limpio / lados cinta,Synth ancho - lados sucios,Bus de bateria - centro pegado / aire a los lados,Voces dobladas - lados valvula}>-Cargar preset
 slider10:0<0,3,1>-Banda en pantalla
 slider11:6<0,48,0.1>-Banda 1: empuje (dB)
 slider12:0<0,6,1{Suave (tanh),Cinta,Valvula,Duro,Overdrive,Fuzz,Foldback}>-Banda 1: tipo
@@ -550,7 +550,7 @@ update_params();
 _i = 0; loop(NH, histIn[_i] = histOut[_i] = histAdd[_i] = -200; _i += 1; );
 
 // ---------------------------------------------------------------- presets
-NPRESETS = 23;
+NPRESETS = 27;
 function preset_name(n)
 (
   n == 1 ? "Pies en la arena - kick largo" :
@@ -575,7 +575,12 @@ function preset_name(n)
   n == 20 ? "Overdrive - pedal" :
   n == 21 ? "Fuzz - total" :
   n == 22 ? "Master multibanda - pegamento" :
-  n == 23 ? "Por defecto" : "";
+  n == 23 ? "Por defecto" :
+  n == 24 ? "Master - centro limpio / lados cinta" :
+  n == 25 ? "Synth ancho - lados sucios" :
+  n == 26 ? "Bus de bateria - centro pegado / aire a los lados" :
+  n == 27 ? "Voces dobladas - lados valvula" :
+  "";
 );
 // pg(bandas, cruce1, cruce2, cruce3, salida)
 function pg(n, c1, c2, c3, o) ( sset(1, n); sset(2, c1); sset(3, c2); sset(4, c3); sset(7, o); );
@@ -583,6 +588,10 @@ function pg(n, c1, c2, c3, o) ( sset(1, n); sset(2, c1); sset(3, c2); sset(4, c3
 function pb(b, e, t, a, st, ff, fd, mx)
 ( sset(bsl(b, 0), e); sset(bsl(b, 1), t); sset(bsl(b, 2), a); sset(bsl(b, 3), st); sset(bsl(b, 4), ff); sset(bsl(b, 5), fd);
   sset(bsl(b, 6), mx); );
+// ps(banda, ...): lo mismo que pb pero para el side, con su volumen, y sin bypass
+function ps(b, e, t, a, st, ff, fd, mx, vol)
+( sset(ssl(b, 0), e); sset(ssl(b, 1), t); sset(ssl(b, 2), a); sset(ssl(b, 3), st); sset(ssl(b, 4), ff); sset(ssl(b, 5), fd);
+  sset(ssl(b, 6), mx); sset(ssl(b, 7), vol); sset(ssl(b, 12), 0); );
 // armonicos del sub: banda de abajo saturada y solo sus armonicos sumados; la de arriba intacta
 // psub(corte, tipo, empuje, asimetria, pasa-altos, pendiente 0/1, armonicos dB)
 function psub(c, t, e, a, hp, sl, hd)
@@ -624,7 +633,12 @@ function load_preset(n) local(b k)
   n == 20 ? ( sset(7, -1); pb(0, 24, 4, 0.1, 1, 900, 6, 100); ) :
   n == 21 ? ( sset(7, -3); pb(0, 36, 5, 0, 2, 1000, 0, 100); ) :
   n == 22 ? ( pg(4, 120, 1000, 6000, 0); pb(0, 3, 1, 0.1, 1, 1000, 0, 100); pb(1, 2, 1, 0, 1, 1000, 0, 100);
-              pb(2, 3, 2, 0, 1, 1000, 0, 70); pb(3, 2, 1, 0, 1, 1000, 0, 60); );
+              pb(2, 3, 2, 0, 1, 1000, 0, 70); pb(3, 2, 1, 0, 1, 1000, 0, 60); ) :
+  // Mid/Side (el side de cada banda queda en bypass si no se pone con ps; el de los graves siempre limpio)
+  n == 24 ? ( pg(2, 250, 1500, 6000, 0); sset(63, 1); sset(bsl(0, 12), 1); sset(bsl(1, 12), 1); ps(1, 20, 1, 0.1, 1, 2500, 3, 100, -1.5); ) :
+  n == 25 ? ( pg(2, 250, 1500, 6000, 0); sset(63, 1); sset(bsl(0, 12), 1); pb(1, 4, 2, 0, 1, 1000, 0, 100); ps(1, 28, 4, 0.1, 1, 1800, 4, 65, -1.5); ) :
+  n == 26 ? ( pg(2, 3000, 1500, 6000, 0); sset(63, 1); pb(0, 6, 1, 0.1, 1, 1000, 0, 70); pb(1, 3, 1, 0, 1, 1000, 0, 70); ps(1, 24, 2, 0, 1, 7000, 3, 70, -2); ) :
+  n == 27 ? ( pg(2, 300, 1500, 6000, 0); sset(63, 1); sset(bsl(0, 12), 1); sset(bsl(1, 12), 1); ps(1, 24, 2, 0, 1, 2500, 4, 70, -1); );
   upd = 1;
 );
 
@@ -945,10 +959,11 @@ function copy_band(b) local(k)
 function menu_presets() local(r, i)
 (
   #m = "#PRESETS DE NUBE SATURA";
-  i = 1; loop(NPRESETS, strcat(#m, "|"); strcat(#m, preset_name(i)); i += 1; );
+  // el 23 (Por defecto) va al final del menu; los numeros no se mueven para no cambiar lo que ya este automatizado
+  i = 1; loop(NPRESETS, strcat(#m, "|"); strcat(#m, preset_name(i < 23 ? i : i < NPRESETS ? i + 1 : 23)); i += 1; );
   gfx_x = mouse_x; gfx_y = mouse_y;
   r = gfx_showmenu(#m);
-  r >= 2 ? load_preset(r - 1);
+  r >= 2 ? ( r -= 1; load_preset(r < 23 ? r : r < NPRESETS ? r + 1 : 23); );
 );
 // cruces en orden (la interfaz los mantiene ordenados; el audio los ordena igual)
 function ucross(i) ( slider(2 + i); );
