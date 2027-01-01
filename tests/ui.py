@@ -119,7 +119,7 @@ def click(x, y, shift=False):
     """mover, apretar y soltar con 150 ms entre cada uno: un clic instantaneo puede caer entre dos cuadros (60 Hz)"""
     k = 8 if shift else 0
     if SIM: raton(x, y, k); raton(x, y, k + 1); raton(x, y, k); time.sleep(0.2); return
-    flush(); p = pt(x, y); cc(f"m:{p}", f"dd:{p}", f"du:{p}")
+    flush(); p = pt(x, y); cc(f"m:{p}", *(["kd:shift"] if shift else []), f"dd:{p}", f"du:{p}", *(["ku:shift"] if shift else []))
 def dclick(x, y):
     if SIM: raton(x, y); raton(x, y, 1); raton(x, y); raton(x, y, 1); raton(x, y); time.sleep(0.2); return
     flush(); p = pt(x, y); subprocess.run(["cliclick", "-w", "60", f"m:{p}", f"dd:{p}", f"du:{p}", f"dd:{p}", f"du:{p}", "w:150"], check=True); time.sleep(0.5)
