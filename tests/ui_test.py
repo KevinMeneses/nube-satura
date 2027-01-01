@@ -1,6 +1,6 @@
-"""Prueba de la interfaz con el mouse real (cliclick / CGEvent) en un REAPER propio: cada accion se verifica leyendo los
+"""Prueba de la interfaz en un REAPER propio, con mouse simulado (desde un worktree) o, con --mouse, el real (cliclick / CGEvent): cada accion se verifica leyendo los
 sliders. Cada seccion prepara su estado sin clics (ui.set), asi un clic perdido no arrastra a los demas casos.
-No tocar el mouse ni el teclado mientras corre. Capturas en tests/out/ui_*.png. Uso: python tests/ui_test.py"""
+Con --mouse, no tocar el mouse ni el teclado mientras corre. Capturas en tests/out/ui_*.png. Uso: python tests/ui_test.py"""
 import sys, pathlib, time
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ui
@@ -70,7 +70,7 @@ try:
     kx, ky = L["knob"](2, 8)
     dragchk("Etapas: arrastrar arriba = 3", (kx, ky, kx, ky - 180), B(2, 3), lambda a, b: b == 3, lambda: ui.set(B(2, 3), 1))
     kx, ky = L["knob"](4, 8)
-    v0 = ui.param(B(2, 5)); ui.cc(f"m:{ui.pt(kx, ky)}"); ui.wheel(5); v1 = ui.param(B(2, 5))
+    v0 = ui.param(B(2, 5)); ui.move(kx, ky); ui.wheel(5); v1 = ui.param(B(2, 5))
     check("Foco (dB): rueda arriba lo sube", v1 > v0, f"{v0:g} -> {v1:g}")
     kx, ky = L["knob"](5, 8)
     dragchk("Mezcla: arrastrar abajo la baja", (kx, ky, kx, ky + 80), B(2, 6), lambda a, b: b < 100, lambda: ui.set(B(2, 6), 100))
@@ -105,10 +105,15 @@ try:
     act("Compensar volumen: prender", lambda: ui.click(*L["comp"]), 8, 1)
     # ---- Mid/Side
     SD = lambda b, k: 65 + 13 * b + k
-    state(4, 1); ui.set(63, 0); ui.set(64, 0); L = ui.layout(4)
+    state(4, 1); ui.set(64, 0); L = ui.layout(4)
+    def modos(g, *m):
+        ui.set(63, g); [ui.set(117 + b, v) for b, v in enumerate(m)]
+    def ve(): d = ui.dump(); return [d[63]] + [d[117 + b] for b in range(4)]
+    modos(0, 0, 0, 0, 0)
     for b in range(4):
         for k, v in enumerate((6, 0, 0, 1, 1000, 0, 100, 0, 0, 90, 0, 0, 0)): ui.set(B(b, k), v); ui.set(SD(b, k), 1 if k == 12 else v)
-    act("Mid / Side: prender", lambda: ui.click(*L["ms"]), 63, 1)
+    act("Mid / Side: prender", lambda: ui.click(*L["ms"]), 118, 2)
+    check("Mid / Side: solo cambia la banda 2", ve() == [0, 0, 2, 0, 0], ve())
     act("Side: elegir", lambda: ui.click(*L["side"]), 64, 1)
     act("Side: bypass de la banda 2 se apaga", lambda: ui.click(*L["bypass"]), SD(1, 12), 0)
     act("Side: tipo Fuzz (banda 2)", lambda: ui.click(*L["type"](5)), SD(1, 1), 5)
@@ -118,6 +123,7 @@ try:
     ui.set(SD(1, 8), 0)
     kx, ky = L["knob"](0, 8)
     v = dragchk("Side: arrastrar Empuje lo sube", (kx, ky, kx, ky - 60), SD(1, 0), lambda a, b: b > a + 5, lambda: ui.set(SD(1, 0), 6))
+    modos(0, 2, 2, 2, 2)
     # perillas cuyos sliders (70 a 116) eran antes numeros de botones
     for b in range(4):
         ui.set(10, b)
@@ -137,11 +143,23 @@ try:
     ui.click(*L["copy"]); d = ui.dump()
     check("Copiar a Side: los 13 ajustes iguales", all(d[B(1, k)] == d[SD(1, k)] for k in range(13)) and d[SD(1, 1)] == 1)
     ui.set(64, 1)
-    act("L / R: vuelve", lambda: ui.click(*L["lr"]), 63, 0)
+    act("L / R: vuelve", lambda: ui.click(*L["lr"]), 118, 1)
     check("L / R: la pantalla vuelve a los ajustes de siempre", ui.param(64) == 0)
+    # ---- cada banda con su modo
+    modos(0, 0, 0, 0, 0); ui.set(64, 0); ui.set(10, 0); act("Banda 1: Mid / Side", lambda: ui.click(*L["ms"]), 117, 2)
+    ui.set(10, 2); act("Banda 3: L / R", lambda: ui.click(*L["lr"]), 119, 1)
+    check("El caso reportado: la banda 1 sigue en Mid / Side", ve() == [0, 2, 0, 1, 0], ve())
+    ui.set(10, 3); ui.click(*L["ms"]); [ui.set(n, v) for n, v in ((SD(0, 12), 0), (SD(3, 12), 0), (B(3, 12), 1), (SD(3, 0), 18), (B(1, 12), 0), (64, 1))]
+    time.sleep(1); ui.shot(ui.OUT / "ui_7_mezcla.png", wid); ui.set(10, 1); time.sleep(1); ui.shot(ui.OUT / "ui_8_mezcla_lr.png", wid)
+    act("En una banda L / R las perillas son las normales aunque la pantalla este en Side", lambda: ui.click(*L["type"](3)), B(1, 1), 3)
+    modos(1, 0, 0, 0, 0); ui.set(10, 1); ui.click(*L["lr"]); check("Proyecto de la 2.1 en Mid / Side: pasar la banda 2 a L / R no toca las demas", ve() == [1, 0, 1, 0, 0], ve())
+    ui.click(*L["ms"], shift=True); check("Shift+clic: las 4 en Mid / Side", ve() == [1, 2, 2, 2, 2], ve())
+    ui.click(*L["lr"], shift=True); check("Shift+clic: las 4 en L / R", ve() == [1, 1, 1, 1, 1], ve())
+    ui.set(9, 24); check("Un preset vuelve a Como el general", ve() == [1, 0, 0, 0, 0], ve()); ui.set(9, 23); check("Por defecto: todo L / R", ve() == [0, 0, 0, 0, 0], ve())
     # ---- presets: abrir el menu y elegir la fila 1 (la 0 es el titulo) con un clic
     state(1, 0); ui.set(B(0, 8), 0); ui.set(B(1, 12), 0)
-    check("Presets: se abre el menu", ui.menu_pick(*L["presets"], 1))
+    if ui.SIM: ui.set(9, 1); print("    menu de presets: solo con --mouse (aqui se carga por el slider)")
+    else: check("Presets: se abre el menu", ui.menu_pick(*L["presets"], 1))
     v = ui.param(1); check("Presets: 'Pies en la arena' pone 2 bandas", v == 2, f"{v:g}")
     check("Preset: banda 1 en solo armonicos 12 dB", ui.param(B(0, 8)) == 1, f"{ui.param(B(0, 8)):g}")
     check("Preset: banda 2 en bypass", ui.param(B(1, 12)) == 1, f"{ui.param(B(1, 12)):g}")

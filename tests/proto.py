@@ -5,7 +5,8 @@ model(x, p) recibe la entrada (n x 2) y los sliders que cambian ({numero: valor}
 Sliders: 1 bandas, 2-4 cruces, 5 oversampling, 6 escuchar cambios, 7 salida, 8 compensar volumen, 9 preset,
 10 banda en pantalla; banda b (0..3) desde 11 + 13 b: +0 empuje, +1 tipo, +2 asimetria, +3 etapas, +4 foco (Hz),
 +5 foco (dB), +6 mezcla, +7 volumen, +8 solo armonicos, +9 pasa-altos de los armonicos, +10 armonicos (dB), +11 solo,
-+12 bypass. 63 estereo (0 L/R, 1 Mid/Side), 64 canal en pantalla; side de la banda b desde 65 + 13 b, mismos campos."""
++12 bypass. 63 estereo (0 L/R, 1 Mid/Side), 64 canal en pantalla; side de la banda b desde 65 + 13 b, mismos campos.
+117 + b: modo de la banda b (0 como el general, 1 L/R, 2 Mid/Side)."""
 import numpy as np
 from scipy.signal import lfilter
 
@@ -17,7 +18,7 @@ for _b in range(NB):
     for _k, _v in enumerate(BDEF): DEF[BS + BW * _b + _k] = _v
 def S(b, k): return BS + BW * b + k
 def SS(b, k): return 65 + BW * b + k      # los mismos 13 ajustes, del side
-DEF.update({63: 0, 64: 0})
+DEF.update({63: 0, 64: 0, 117: 0, 118: 0, 119: 0, 120: 0})
 for _b in range(NB):
     for _k, _v in enumerate(BDEF): DEF[SS(_b, _k)] = 1 if _k == 12 else _v
 VC = 0.35; VA = VC / np.sqrt(1 + VC * VC); VG = (1 + VC * VC) ** 1.5
@@ -178,25 +179,23 @@ def band_out(xb, q, L, K, autog):
     return out * 10 ** (q[7] / 20), dry
 
 
-def model(x, p_, bands_out=False):
-    """con p[63] = 1 (Mid/Side) los ajustes de cada banda valen para el mid y los de SS(b, k) para el side"""
+def modo(p, b): return p[117 + b] == 2 if p[117 + b] else p[63] > 0
+def model(x, p_):
+    """en una banda Mid/Side sus ajustes valen para el mid y los de SS(b, k) para el side"""
     p = dict(DEF); p.update(p_)
     L = {0: 0, 1: 4, 2: 8}[int(p[5])]; K = OSLAT if L else 0
-    ms = p[63] > 0; n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))])
-    chans = [((x[:, :1] + x[:, 1:]) / 2, S), ((x[:, :1] - x[:, 1:]) / 2, SS)] if ms else [(x, S)]
-    nb = int(p[1]); anysolo = any(p[f(b, 11)] for _, f in chans for b in range(nb))
-    ys, ds = [], []
-    for xc, f in chans:
-        y = np.zeros_like(xc); d = np.zeros_like(xc)
-        for b, xb in enumerate(split(xc, p)):
+    n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))]); nb = int(p[1])
+    anysolo = any(p[S(b, 11)] or (modo(p, b) and p[SS(b, 11)]) for b in range(nb))
+    y = np.zeros_like(x); d = np.zeros_like(x)
+    for b, xb in enumerate(split(x, p)):
+        l, r = xb[:, :1], xb[:, 1:]
+        # cada parte: senal, sus ajustes y como vuelve a (L, R)
+        for xc, f, w in ([((l + r) / 2, S, (1, 1)), ((l - r) / 2, SS, (1, -1))] if modo(p, b) else [(xb, S, (1, 1))]):
             q = [p[f(b, k)] for k in range(BW)]
-            out, dry = band_out(xb, q, L, K, p[8])
             if anysolo and not q[11]: continue
-            y += out; d += dry
-        ys.append(y); ds.append(d)
-    dec = lambda c: np.concatenate([c[0] + c[1], c[0] - c[1]], 1) if ms else c[0]
-    G = 10 ** (p[7] / 20); y = dec(ys) * G
-    if p[6]: y = y - dec(ds) * G
+            out, dry = band_out(xc, q, L, K, p[8]); y += out * w; d += dry * w
+    G = 10 ** (p[7] / 20); y = y * G
+    if p[6]: y = y - d * G
     return y[K:K + n0]
 
 

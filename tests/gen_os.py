@@ -99,7 +99,7 @@ def branch(L):
     a += ["    // la curva: residuo r = u - curva(u) de las L muestras; en Mid/Side el segundo canal cambia de curva",
           f"    t = 0; loop({L},",
           f"      i = ({L} * cw + t) & 63; r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;",
-          "      t += 1;", "    );", "    ms ? side_curve();",
+          "      t += 1;", "    );", "    a_ms ? side_curve();",
           f"    t = 0; loop({L},",
           f"      i = ({L} * cw + t) & 63; r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;",
           "      t += 1;", "    );"]

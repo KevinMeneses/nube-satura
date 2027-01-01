@@ -7,6 +7,7 @@ local OUT = ROOT .. "/out"
 local ff = io.open(OUT .. "/fx.txt"); local FX = ff and ff:read("l") or "JS:Nube Satura/nube_satura.jsfx"; if ff then ff:close() end
 local o = io.open(OUT .. "/demo_opts.txt"); local OPTS = {}
 if o then for w in o:read("a"):gmatch("%S+") do OPTS[#OPTS + 1] = tonumber(w) end o:close() end
+reaper.gmem_attach("NubeSaturaPrueba")
 local AUDIO = ROOT .. "/signals/music.wav"
 local tr, fx
 -- se arma con defer, cuando REAPER termino de arrancar (si no, el proyecto inicial pisa la pestaña)
@@ -35,11 +36,14 @@ local function loop()
   local c = io.open(OUT .. "/cmd.txt")
   if c then
     local line = c:read("l") or ""; c:close()
-    local n, what, a, b = line:match("^(%d+) (%S+) ?(%S*) ?(%S*)")
+    local n, what, a, b, k, w = line:match("^(%d+) (%S+) ?(%S*) ?(%S*) ?(%S*) ?(%S*)")
     n = tonumber(n)
     if n and n ~= last then
       last = n
       if what == "set" then reaper.TrackFX_SetParam(tr, fx, tonumber(a) - 1, tonumber(b)) end
+      if what == "raton" then   -- puntos -> pixeles
+        local sc = reaper.gmem_read(5); reaper.gmem_write(1, tonumber(a) * sc); reaper.gmem_write(2, tonumber(b) * sc); reaper.gmem_write(3, tonumber(k)); reaper.gmem_write(4, tonumber(w))
+      end
       local t = {}
       for p = 0, reaper.TrackFX_GetNumParams(tr, fx) - 1 do
         t[#t + 1] = string.format("%d %.6g", p + 1, (reaper.TrackFX_GetParam(tr, fx, p)))
