@@ -94,6 +94,9 @@ if has("null_bypass4"):
     inrange("4 bandas en bypass: respuesta plana (desvio maximo dB, todo el espectro)", np.max(np.abs(db(H[1:]))), 0, 0.001)
 if has("ms_null"):
     y = load("ms_null"); inrange("Mid/Side con todo en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
+if has("mb_null"):
+    y = load("mb_null"); inrange("una banda en Mid/Side en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
+if has("mb_todas") and has("ms_b4"): inrange("las 4 bandas en Mid/Side = Mid/Side general (dB)", db(np.abs(load("mb_todas") - load("ms_b4")).max()), -400, -300)
 if has("ms_mono_ms"):
     y, z = load("ms_mono_ms"), load("ms_mono_lr"); x = sig("808")[:len(y)]
     inrange("la fuente de la prueba mono es mono (dB)", db(np.abs(x[:, 0] - x[:, 1]).max()), -400, -200)

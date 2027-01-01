@@ -1,7 +1,8 @@
 """Ayudante para probar la interfaz con el mouse en un REAPER PROPIO (-newinst): no toca el REAPER del usuario.
 start() lo abre con tests/ui_demo.lua y busca la ventana del FX por el pid; param() lee los sliders por un archivo
 (tests/out/cmd.txt -> dump.txt) que atiende el mismo script; stop() mata solo ese proceso."""
-import subprocess, time, pathlib, re, os
+import subprocess, time, pathlib, re, os, sys
+SIM = "--mouse" not in sys.argv   # por defecto mouse simulado (una copia del plugin lo lee de gmem): no mueve el del usuario
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests/out"
 DEV = pathlib.Path.home() / "Library/Application Support/REAPER/Effects/Nube Satura Dev"
@@ -9,12 +10,24 @@ HEAD = 53                       # titulo de la ventana + cabecera del FX de REAP
 WX = WY = GW = GH = 0; PID = None; SEQ = 0
 
 
+def _copia():
+    """copia de prueba: el mouse sale de gmem"""
+    t = (ROOT / "nube_satura.jsfx").read_text()
+    for a, b in (("options:gfx_hz=60 no_meter", "options:gfx_hz=60 no_meter gmem=NubeSaturaPrueba"),
+                 ("mx = mouse_x; my = mouse_y;\nlb = mouse_cap & 1; rb = mouse_cap & 2; shift = mouse_cap & 8;",
+                  "gmem[5] = SC; mx = gmem[1]; my = gmem[2]; _mc = gmem[3]; mouse_wheel = gmem[4]; gmem[4] = 0;\nlb = _mc & 1; rb = _mc & 2; shift = _mc & 8;")):
+        assert t.count(a) == 1, a
+        t = t.replace(a, b)
+    (OUT / "prueba.jsfx").write_text(t); return OUT / "prueba.jsfx"
+
+
 def _dev():
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if git("rev-parse", "--git-dir") != git("rev-parse", "--git-common-dir"):
         DEV.mkdir(parents=True, exist_ok=True); l = DEV / "nube_satura.jsfx"
         if l.is_symlink() or l.exists(): l.unlink()
-        l.symlink_to(ROOT / "nube_satura.jsfx"); return "JS:Nube Satura Dev/nube_satura.jsfx"
+        l.symlink_to(_copia() if SIM else ROOT / "nube_satura.jsfx"); return "JS:Nube Satura Dev/nube_satura.jsfx"
+    if SIM: raise SystemExit("el mouse simulado se usa desde un worktree (o pasa --mouse)")
     return "JS:Nube Satura/nube_satura.jsfx"
 
 
@@ -61,7 +74,9 @@ def cc(*args):
     # la espera final es necesaria: si cliclick termina apenas manda el ultimo evento, ese evento a veces se pierde (el
     # boton queda apretado y el clic siguiente no cuenta)
     front(); subprocess.run(["cliclick", "-w", "150", *args, "w:150"], check=True); time.sleep(0.4)
-def wheel(n): subprocess.run(["swift", str(ROOT / "tests/scroll.swift"), str(n)], check=True); time.sleep(0.4)
+def wheel(n):
+    if SIM: raton(*POS, 0, n * 120); time.sleep(0.2); return
+    subprocess.run(["swift", str(ROOT / "tests/scroll.swift"), str(n)], check=True); time.sleep(0.4)
 def shot(path, wid):
     subprocess.run(["screencapture", "-x", "-o", "-l", str(wid), str(path)], check=True); return path
 def dump():
@@ -75,6 +90,18 @@ def dump():
         time.sleep(0.1)
     return {}
 def param(n): return dump().get(n, float("nan"))
+def raton(x, y, cap=0, rueda=0):
+    global SEQ
+    SEQ += 1; (OUT / "cmd.tmp").write_text(f"{SEQ} raton {x} {y} {cap} {rueda}\n"); os.replace(OUT / "cmd.tmp", OUT / "cmd.txt")
+    for _ in range(200):
+        d = OUT / "dump.txt"
+        if d.exists() and f"seq {SEQ}\n" in d.read_text(): break
+        time.sleep(0.01)
+    time.sleep(0.05)   # al menos un cuadro de la grafica
+POS = (0, 0)
+def move(x, y):
+    global POS
+    POS = (x, y); raton(x, y) if SIM else cc(f"m:{pt(x, y)}")
 def set(n, v):
     """pone un slider sin clics (para preparar cada caso: un clic perdido no arrastra a los siguientes)"""
     global SEQ
@@ -88,12 +115,19 @@ def flush():
     """REAPER a veces no le pasa a la grafica un "soltar" y el apreton siguiente no cuenta como clic. Un clic en el pie
     (zona sin controles) lo limpia; si no estaba pegado, no hace nada."""
     q = pt(500, GH - 13); cc(f"m:{q}", f"dd:{q}", f"du:{q}"); time.sleep(0.2)
-def click(x, y):
+def click(x, y, shift=False):
     """mover, apretar y soltar con 150 ms entre cada uno: un clic instantaneo puede caer entre dos cuadros (60 Hz)"""
-    flush(); p = pt(x, y); cc(f"m:{p}", f"dd:{p}", f"du:{p}")
+    k = 8 if shift else 0
+    if SIM: raton(x, y, k); raton(x, y, k + 1); raton(x, y, k); time.sleep(0.2); return
+    flush(); p = pt(x, y); cc(f"m:{p}", *(["kd:shift"] if shift else []), f"dd:{p}", f"du:{p}", *(["ku:shift"] if shift else []))
 def dclick(x, y):
+    if SIM: raton(x, y); raton(x, y, 1); raton(x, y); raton(x, y, 1); raton(x, y); time.sleep(0.2); return
     flush(); p = pt(x, y); subprocess.run(["cliclick", "-w", "60", f"m:{p}", f"dd:{p}", f"du:{p}", f"dd:{p}", f"du:{p}", "w:150"], check=True); time.sleep(0.5)
 def drag(x0, y0, x1, y1, steps=8):
+    if SIM:
+        raton(x0, y0)
+        for i in range(steps + 1): raton(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps, 1)
+        raton(x1, y1); time.sleep(0.2); return
     flush(); front(); subprocess.run(["swift", str(ROOT / "tests/mouse.swift"), *map(str, (WX + x0, WY + y0, WX + x1, WY + y1, steps))], check=True)
     time.sleep(0.4)
 def windows():

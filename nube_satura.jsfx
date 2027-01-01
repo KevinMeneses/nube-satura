@@ -2,7 +2,7 @@ desc:Nube Satura - saturacion multibanda (1 a 4 bandas): cinta, valvula, duro, o
 //tags: mid side saturation distortion overdrive fuzz foldback multiband bass harmonics 808 parallel tape tube oversampling
 //author: Kev Meneses + Claude (Claude Code)
 //license: GPL-3.0-or-later
-//version: 2.1.0
+//version: 2.2.0
 
 slider1:1<1,4,1>-Bandas
 slider2:150<40,16000,1>-Cruce 1 (Hz)
@@ -66,7 +66,7 @@ slider59:90<20,2000,1>-Banda 4: pasa-altos de los armonicos (Hz)
 slider60:0<-24,12,0.1>-Banda 4: armonicos (dB)
 slider61:0<0,1,1{No,Si}>-Banda 4: solo
 slider62:0<0,1,1{No,Si}>-Banda 4: bypass
-slider63:0<0,1,1{L / R,Mid / Side}>-Estereo
+slider63:0<0,1,1{L / R,Mid / Side}>-Estereo general (bandas en Como el general)
 slider64:0<0,1,1{Mid,Side}>-Canal en pantalla (Mid / Side)
 slider65:6<0,48,0.1>-Side banda 1: empuje (dB)
 slider66:0<0,6,1{Suave (tanh),Cinta,Valvula,Duro,Overdrive,Fuzz,Foldback}>-Side banda 1: tipo
@@ -120,6 +120,10 @@ slider113:90<20,2000,1>-Side banda 4: pasa-altos de los armonicos (Hz)
 slider114:0<-24,12,0.1>-Side banda 4: armonicos (dB)
 slider115:0<0,1,1{No,Si}>-Side banda 4: solo
 slider116:1<0,1,1{No,Si}>-Side banda 4: bypass
+slider117:0<0,2,1{Como el general,L / R,Mid / Side}>-Banda 1: estereo
+slider118:0<0,2,1{Como el general,L / R,Mid / Side}>-Banda 2: estereo
+slider119:0<0,2,1{Como el general,L / R,Mid / Side}>-Banda 3: estereo
+slider120:0<0,2,1{Como el general,L / R,Mid / Side}>-Banda 4: estereo
 
 in_pin:Entrada L
 in_pin:Entrada R
@@ -140,7 +144,7 @@ BOS = 10000; BOSW = 1500;
 // parametros y filtros por banda en BP(b) = 20000 + 200 b
 BPM = 20000; BPW = 200;
 P_GIN = 0; P_POST = 1; P_TY = 2; P_BIAS = 3; P_FB = 4; P_DC = 5; P_STG = 6; P_MIX = 7; P_VOL = 8; P_HARM = 9; P_HG = 10;
-P_FOCO = 11; P_BYP = 12; P_ON = 13;
+P_FOCO = 11; P_BYP = 12; P_ON = 13; P_MS = 14;   // P_MS: la banda trabaja en Mid/Side (solo en BPM)
 C_PRE = 20; C_POST = 25; C_HP1 = 30; C_HP2 = 35;               // coeficientes [b0 b1 b2 a1 a2]
 Z_PREL = 50; Z_PRER = 52; Z_POSTL = 54; Z_POSTR = 56; Z_H1L = 58; Z_H1R = 60; Z_H2L = 62; Z_H2R = 64; Z_DCL = 66; Z_DCR = 68;
 XC = 21000;                          // cruces: coef. SVF [a1 a2 a3] de cA, cB, cC
@@ -165,7 +169,10 @@ function sset_side(i, v)
 (
   i <= 90 ? ( i <= 77 ? ( i <= 71 ? ( i <= 68 ? ( i <= 66 ? ( i <= 65 ? ( slider65 = v; slider_automate(slider65); ) : ( slider66 = v; slider_automate(slider66); ); ) : ( i <= 67 ? ( slider67 = v; slider_automate(slider67); ) : ( slider68 = v; slider_automate(slider68); ); ); ) : ( i <= 70 ? ( i <= 69 ? ( slider69 = v; slider_automate(slider69); ) : ( slider70 = v; slider_automate(slider70); ); ) : ( ( slider71 = v; slider_automate(slider71); ); ); ); ) : ( i <= 74 ? ( i <= 73 ? ( i <= 72 ? ( slider72 = v; slider_automate(slider72); ) : ( slider73 = v; slider_automate(slider73); ); ) : ( ( slider74 = v; slider_automate(slider74); ); ); ) : ( i <= 76 ? ( i <= 75 ? ( slider75 = v; slider_automate(slider75); ) : ( slider76 = v; slider_automate(slider76); ); ) : ( ( slider77 = v; slider_automate(slider77); ); ); ); ); ) : ( i <= 84 ? ( i <= 81 ? ( i <= 79 ? ( i <= 78 ? ( slider78 = v; slider_automate(slider78); ) : ( slider79 = v; slider_automate(slider79); ); ) : ( i <= 80 ? ( slider80 = v; slider_automate(slider80); ) : ( slider81 = v; slider_automate(slider81); ); ); ) : ( i <= 83 ? ( i <= 82 ? ( slider82 = v; slider_automate(slider82); ) : ( slider83 = v; slider_automate(slider83); ); ) : ( ( slider84 = v; slider_automate(slider84); ); ); ); ) : ( i <= 87 ? ( i <= 86 ? ( i <= 85 ? ( slider85 = v; slider_automate(slider85); ) : ( slider86 = v; slider_automate(slider86); ); ) : ( ( slider87 = v; slider_automate(slider87); ); ); ) : ( i <= 89 ? ( i <= 88 ? ( slider88 = v; slider_automate(slider88); ) : ( slider89 = v; slider_automate(slider89); ); ) : ( ( slider90 = v; slider_automate(slider90); ); ); ); ); ); ) : ( i <= 103 ? ( i <= 97 ? ( i <= 94 ? ( i <= 92 ? ( i <= 91 ? ( slider91 = v; slider_automate(slider91); ) : ( slider92 = v; slider_automate(slider92); ); ) : ( i <= 93 ? ( slider93 = v; slider_automate(slider93); ) : ( slider94 = v; slider_automate(slider94); ); ); ) : ( i <= 96 ? ( i <= 95 ? ( slider95 = v; slider_automate(slider95); ) : ( slider96 = v; slider_automate(slider96); ); ) : ( ( slider97 = v; slider_automate(slider97); ); ); ); ) : ( i <= 100 ? ( i <= 99 ? ( i <= 98 ? ( slider98 = v; slider_automate(slider98); ) : ( slider99 = v; slider_automate(slider99); ); ) : ( ( slider100 = v; slider_automate(slider100); ); ); ) : ( i <= 102 ? ( i <= 101 ? ( slider101 = v; slider_automate(slider101); ) : ( slider102 = v; slider_automate(slider102); ); ) : ( ( slider103 = v; slider_automate(slider103); ); ); ); ); ) : ( i <= 110 ? ( i <= 107 ? ( i <= 105 ? ( i <= 104 ? ( slider104 = v; slider_automate(slider104); ) : ( slider105 = v; slider_automate(slider105); ); ) : ( i <= 106 ? ( slider106 = v; slider_automate(slider106); ) : ( slider107 = v; slider_automate(slider107); ); ); ) : ( i <= 109 ? ( i <= 108 ? ( slider108 = v; slider_automate(slider108); ) : ( slider109 = v; slider_automate(slider109); ); ) : ( ( slider110 = v; slider_automate(slider110); ); ); ); ) : ( i <= 113 ? ( i <= 112 ? ( i <= 111 ? ( slider111 = v; slider_automate(slider111); ) : ( slider112 = v; slider_automate(slider112); ); ) : ( ( slider113 = v; slider_automate(slider113); ); ); ) : ( i <= 115 ? ( i <= 114 ? ( slider114 = v; slider_automate(slider114); ) : ( slider115 = v; slider_automate(slider115); ); ) : ( ( slider116 = v; slider_automate(slider116); ); ); ); ); ); );
 );
-function sset(i, v) ( i > 64 ? sset_side(i, v) : ( slider(i) = v; slider_automate(2 ^ (i - 1)); ); );
+function sset_modo(i, v)
+( i == 117 ? ( slider117 = v; slider_automate(slider117); ) : i == 118 ? ( slider118 = v; slider_automate(slider118); ) :
+  i == 119 ? ( slider119 = v; slider_automate(slider119); ) : ( slider120 = v; slider_automate(slider120); ); );
+function sset(i, v) ( i > 116 ? sset_modo(i, v) : i > 64 ? sset_side(i, v) : ( slider(i) = v; slider_automate(2 ^ (i - 1)); ); );
 function bsl(b, k) ( 11 + 13 * b + k );   // numero de slider de la banda b, campo k (L/R o mid)
 function ssl(b, k) ( 65 + 13 * b + k );   // lo mismo, del side
 
@@ -191,7 +198,7 @@ function shp(x) local(e a)
 );
 // la curva elegida, 1 a 3 pasadas (cada pasada con la asimetria)
 function chain(u) ( loop(stg, u = shp(u + bias) - fb; ); u; );
-// pasa a la curva del side de la banda actual (a_ps): en M/S cada canal tiene la suya
+// pasa a la curva del side de la banda actual (a_ps): en una banda Mid/Side cada canal tiene la suya
 function side_curve() ( ty = a_ps[P_TY]; bias = a_ps[P_BIAS]; fb = a_ps[P_FB]; stg = a_ps[P_STG]; );
 // copia para la interfaz (otro hilo)
 function shp_ui(t, x) local(ue ua)
@@ -292,7 +299,7 @@ function os_step(vL, vR, B) local(bL bR p i t r y0 y1 z0 z1 z2 z3)
       i = (4 * cw + t) & 63; r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;
       t += 1;
     );
-    ms ? side_curve();
+    a_ms ? side_curve();
     t = 0; loop(4,
       i = (4 * cw + t) & 63; r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;
       t += 1;
@@ -411,7 +418,7 @@ function os_step(vL, vR, B) local(bL bR p i t r y0 y1 z0 z1 z2 z3)
       i = (8 * cw + t) & 63; r = OSU[t] - chain(OSU[t]); bL[O_D + i] = r; bL[O_D + i + 64] = r;
       t += 1;
     );
-    ms ? side_curve();
+    a_ms ? side_curve();
     t = 0; loop(8,
       i = (8 * cw + t) & 63; r = OSU[8 + t] - chain(OSU[8 + t]); bR[O_D + i] = r; bR[O_D + i + 64] = r;
       t += 1;
@@ -487,7 +494,12 @@ function os_reset() local(b)
 function st_reset() local(b)
 ( b = 0; loop(4, memset(BPM + b * BPW + Z_PREL, 0, 20); b += 1; ); memset(XSL, 0, 80); memset(BADD, 0, 8); );
 
+// una sola banda: al cambiar de L/R a Mid/Side sus estados son de otra senal (las demas bandas siguen igual)
+function band_reset(b) ( memset(BOS + b * BOSW, 0, O_N); memset(BPM + b * BPW + Z_PREL, 0, 20); BADD[b] = BADD[b + 4] = 0; );
+
 // ---------------------------------------------------------------- parametros
+// la banda b esta en Mid/Side? Su slider manda; en "Como el general" (los proyectos de la 2.1), el general
+function a_modo(b) ( slider(117 + b) > 0.5 ? slider(117 + b) > 1.5 : slider63 > 0.5; );
 // compensacion de volumen: rms de un seno de -18 dBFS contra el mismo seno saturado (sin la continua)
 function calc_comp(g) local(i x y s1 s2 v)
 (
@@ -518,7 +530,7 @@ function set_band(P, q, anysolo) local(harm)
   P[P_BYP] = slider(q + 12) != 0;
   P[P_ON] = !anysolo || slider(q + 11) != 0;
 );
-function update_params() local(b anysolo)
+function update_params() local(b m anysolo)
 (
   nb = clamp(floor(slider1 + 0.5), 1, 4);
   nb == 2 ? ( xfa = slider2; ) :
@@ -526,17 +538,16 @@ function update_params() local(b anysolo)
   nb == 4 ? ( sort3(slider2, slider3, slider4); xfa = s_a; xfb = s_b; xfc = s_c; );
   setsvf(XC, xfa); setsvf(XC + 3, xfb); setsvf(XC + 6, xfc);
   slider5 != os ? ( os = slider5; os_reset(); );
-  // al cambiar de L/R a M/S los estados son de otra senal: desde cero
-  slider63 != ms ? ( ms = slider63; os_reset(); st_reset(); );
+  b = 0; loop(4, m = a_modo(b); m != BPM[b * BPW + P_MS] ? ( BPM[b * BPW + P_MS] = m; band_reset(b); ); b += 1; );
   pdc_delay = os ? OSLAT : 0; pdc_bot_ch = 0; pdc_top_ch = 2;
   dlt = slider6; gout = 10 ^ (slider7 / 20); autog = slider8;
   dck = exp(-2 * $pi * 10 / srate);
   anysolo = 0; b = 0;
-  loop(nb, slider(bsl(b, 11)) || (ms && slider(ssl(b, 11))) ? anysolo = 1; b += 1; );
+  loop(nb, slider(bsl(b, 11)) || (BPM[b * BPW + P_MS] && slider(ssl(b, 11))) ? anysolo = 1; b += 1; );
   b = 0;
   loop(4, set_band(BPM + b * BPW, bsl(b, 0), anysolo); set_band(SPM + b * BPW, ssl(b, 0), anysolo); b += 1; );
-  vside = ms && slider64;            // el punto de la curva sigue al canal en pantalla
   sel = clamp(floor(slider10 + 0.5), 0, nb - 1);
+  vside = BPM[sel * BPW + P_MS] && slider64;     // el punto de la curva sigue al canal en pantalla
   ka = exp(-1 / (0.03 * srate));
   hslot = floor(0.006 * srate);
   ke = 1 - exp(-1 / (0.3 * srate));
@@ -545,7 +556,7 @@ function update_params() local(b anysolo)
 // estado del audio desde cero (REAPER vuelve a correr @init al dar play o renderizar, pero no borra las variables que
 // @init no toca)
 st_reset();
-os = -1; ms = -1;
+os = -1; _i = 0; loop(4, BPM[_i * BPW + P_MS] = -1; _i += 1; );
 update_params();
 _i = 0; loop(NH, histIn[_i] = histOut[_i] = histAdd[_i] = -200; _i += 1; );
 
@@ -601,6 +612,7 @@ function load_preset(n) local(b k)
 (
   // primero todo por defecto
   pg(1, 150, 1500, 6000, 0); sset(5, 1); sset(6, 0); sset(8, 1); sset(10, 0); sset(63, 0); sset(64, 0);
+  b = 0; loop(4, sset(117 + b, 0); b += 1; );
   b = 0;
   loop(4,
     pb(b, 6, 0, 0, 1, 1000, 0, 100); sset(bsl(b, 7), 0); sset(bsl(b, 8), 0); sset(bsl(b, 9), 90); sset(bsl(b, 10), 0);
@@ -651,8 +663,6 @@ upd ? ( upd = 0; update_params(); );
 
 @sample
 a_inL = spl0; a_inR = spl1;
-// Mid/Side: todo lo que sigue trabaja con "L" = mid y "R" = side, cada uno con sus parametros
-ms ? ( a_x = (spl0 - spl1) * 0.5; spl0 = (spl0 + spl1) * 0.5; spl1 = a_x; );
 // ---- bandas
 nb == 1 ? ( XBL[0] = spl0; XBR[0] = spl1; ) :
 nb == 2 ? (
@@ -670,13 +680,14 @@ nb == 2 ? (
   lr4m(apm(a_hi, XC, XSR + 14), XC + 6, XSR + 16); XBR[2] = xlo; XBR[3] = xhi;
 );
 
-// ---- cada banda: (foco) empuje, curva (con oversampling), vuelta del foco, armonicos o mezcla, volumen
+// ---- cada banda en L/R o en Mid/Side (ahi "L" = mid y "R" = side, cada uno con sus parametros): (foco) empuje, curva (con oversampling), vuelta del foco, armonicos o mezcla, volumen
 a_w = cw & 63; a_r = (cw - OSLAT) & 63;
 yL = yR = dtL = dtR = 0;
 a_k = 0;
 loop(nb,
-  a_pp = BPM + a_k * BPW; a_ps = ms ? SPM + a_k * BPW : a_pp; a_bb = BOS + a_k * BOSW;
+  a_pp = BPM + a_k * BPW; a_ms = a_pp[P_MS]; a_ps = a_ms ? SPM + a_k * BPW : a_pp; a_bb = BOS + a_k * BOSW;
   xL = XBL[a_k]; xR = XBR[a_k];
+  a_ms ? ( a_x = (xL - xR) * 0.5; xL = (xL + xR) * 0.5; xR = a_x; );
   os ? ( a_bb[O_DXL + a_w] = xL; a_bb[O_DXR + a_w] = xR; dryL = a_bb[O_DXL + a_r]; dryR = a_bb[O_DXR + a_r]; ) : ( dryL = xL; dryR = xR; );
   a_pp[P_BYP] && a_ps[P_BYP] ? ( oL = dryL; oR = dryR; ) : (
     ty = a_pp[P_TY]; bias = a_pp[P_BIAS]; fb = a_pp[P_FB]; stg = a_pp[P_STG];
@@ -684,12 +695,12 @@ loop(nb,
     a_pp[P_FOCO] ? vL = bqm(vL, a_pp + C_PRE, a_pp + Z_PREL);
     a_ps[P_FOCO] ? vR = bqm(vR, a_ps + C_PRE, a_pp + Z_PRER);
     vL *= a_pp[P_GIN]; vR *= a_ps[P_GIN];
-    a_k == sel ? ( a_x = ms ? abs(vside ? xR : xL) : max(abs(xL), abs(xR)); a_x > h_lvl ? h_lvl = a_x; );
+    a_k == sel ? ( a_x = a_ms ? abs(vside ? xR : xL) : max(abs(xL), abs(xR)); a_x > h_lvl ? h_lvl = a_x; );
     os ? (
       os_step(vL, vR, a_bb);
       a_bb[O_DVL + a_w] = vL; a_bb[O_DVR + a_w] = vR;
       sL = a_bb[O_DVL + a_r] - os_dL; sR = a_bb[O_DVR + a_r] - os_dR;
-    ) : ( sL = chain(vL); ms ? side_curve(); sR = chain(vR); );
+    ) : ( sL = chain(vL); a_ms ? side_curve(); sR = chain(vR); );
     sL *= a_pp[P_POST]; sR *= a_ps[P_POST];
     a_pp[P_FOCO] ? sL = bqm(sL, a_pp + C_POST, a_pp + Z_POSTL);
     a_ps[P_FOCO] ? sR = bqm(sR, a_ps + C_POST, a_pp + Z_POSTR);
@@ -713,13 +724,14 @@ loop(nb,
     oL *= a_pp[P_VOL]; oR *= a_ps[P_VOL];
     a_pp[P_BYP] ? oL = dryL; a_ps[P_BYP] ? oR = dryR;
   );
-  ms ? ( a_x = abs(oL - dryL); a_x > BADD[a_k] ? BADD[a_k] = a_x; a_x = abs(oR - dryR); a_x > BADD[a_k + 4] ? BADD[a_k + 4] = a_x; )
+  a_ms ? ( a_x = abs(oL - dryL); a_x > BADD[a_k] ? BADD[a_k] = a_x; a_x = abs(oR - dryR); a_x > BADD[a_k + 4] ? BADD[a_k + 4] = a_x; )
      : ( a_x = max(abs(oL - dryL), abs(oR - dryR)); a_x > BADD[a_k] ? BADD[a_k] = a_x; );
-  a_pp[P_ON] ? ( yL += oL; dtL += dryL; );
-  a_ps[P_ON] ? ( yR += oR; dtR += dryR; );
+  a_ms ? (   // de vuelta a L/R: el mid suma igual en los dos, el side con el signo cambiado
+    a_pp[P_ON] ? ( yL += oL; yR += oL; dtL += dryL; dtR += dryL; );
+    a_ps[P_ON] ? ( yL += oR; yR -= oR; dtL += dryR; dtR -= dryR; );
+  ) : a_pp[P_ON] ? ( yL += oL; dtL += dryL; yR += oR; dtR += dryR; );
   a_k += 1;
 );
-ms ? ( a_x = yL; yL = a_x + yR; yR = a_x - yR; a_x = dtL; dtL = a_x + dtR; dtR = a_x - dtR; );   // de vuelta a L/R
 os ? cw = (cw + 1) & 4095;
 yL *= gout; yR *= gout; dryL = dtL * gout; dryR = dtR * gout;
 dlt ? ( spl0 = yL - dryL; spl1 = yR - dryR; ) : ( spl0 = yL; spl1 = yR; );
@@ -745,7 +757,9 @@ a_x = max(abs(yL), abs(yR)); a_x > h_out ? h_out = a_x;
 SC = gfx_ext_retina > 1 ? gfx_ext_retina : 1;
 WW = gfx_w; WH = gfx_h;
 
-// slider de la banda b, campo k, del canal en pantalla (en Mid/Side con Side elegido, los del side)
+// modo de la banda b (copia de a_modo para este hilo)
+function ubms(b) ( slider(117 + b) > 0.5 ? slider(117 + b) > 1.5 : slider63 > 0.5; );
+// slider de la banda EN PANTALLA, campo k, del canal en pantalla (en Mid/Side con Side elegido, los del side)
 function ubsl(b, k) ( (usd ? 65 : 11) + 13 * b + k );
 function fnt(i) (
   i == 1 ? gfx_setfont(1, "Helvetica Neue", 13 * SC) :
@@ -935,8 +949,8 @@ function hint_for(id) local(k)
   id == 125 ? strcpy(#hint, "Oversampling: satura a 4x u 8x para que los armonicos altos no vuelvan como ruido (aliasing). Latencia 33 muestras.") :
   id == 126 ? strcpy(#hint, "Escuchar cambios: suena SOLO lo que el plugin agrega (los armonicos, o la diferencia con la original).") :
   id == 127 ? strcpy(#hint, "Compensar volumen: al subir el Empuje la salida queda mas o menos igual de fuerte (medido con un seno de -18 dBFS).") :
-  id == 140 ? strcpy(#hint, "L / R: los dos canales pasan por los mismos ajustes, cada uno por su lado.") :
-  id == 141 ? strcpy(#hint, "Mid / Side: satura aparte el centro (mid) y los lados (side), con ajustes propios en cada banda. El side arranca en bypass.") :
+  id == 140 ? strcpy(#hint, "L / R en esta banda: los dos canales pasan por los mismos ajustes. Las otras bandas no cambian. Shift+clic = todas.") :
+  id == 141 ? strcpy(#hint, "Mid / Side en esta banda: satura aparte el centro y los lados, con ajustes propios. Las otras bandas no cambian. Shift+clic = todas.") :
   id == 142 ? strcpy(#hint, "Mid: ver y ajustar el centro (lo que suena igual en L y R: voz, bombo, bajo).") :
   id == 143 ? strcpy(#hint, "Side: ver y ajustar los lados (lo que es distinto entre L y R). En mono desaparece, saturado o no.") :
   id == 144 ? strcpy(#hint, "Copiar: pasa todos los ajustes de esta banda al otro canal.") :
@@ -989,7 +1003,7 @@ function f2x(f) ( hx + hgw * clamp(log(f / 20) / log(1000), 0, 1) );
 function x2f(x) ( 20 * 1000 ^ clamp((x - hx) / hgw, 0, 1) );
 unb = clamp(floor(slider1 + 0.5), 1, 4);
 usel = clamp(floor(slider10 + 0.5), 0, unb - 1);
-ums = slider63 > 0; usd = ums && slider64 > 0;
+ums = ubms(usel); usd = ums && slider64 > 0;
 
 // ======================================================================= mouse
 mx = mouse_x; my = mouse_y;
@@ -1011,7 +1025,7 @@ lb && !last_lb ? (
     : hover_id == 126 ? ( sset(6, !slider6); upd = 1; )
     : hover_id == 127 ? ( sset(8, !slider8); upd = 1; )
     : hover_id == 130 ? menu_presets()
-    : (hover_id == 140 || hover_id == 141) ? ( sset(63, hover_id - 140); hover_id == 140 ? sset(64, 0); upd = 1; )
+    : (hover_id == 140 || hover_id == 141) ? ( _k = 0; loop(4, shift || _k == usel ? sset(117 + _k, hover_id - 139); _k += 1; ); hover_id == 140 ? sset(64, 0); upd = 1; )
     : (hover_id == 142 || hover_id == 143) ? ( sset(64, hover_id - 142); upd = 1; )
     : hover_id == 144 ? copy_band(usel)
     : (hover_id >= 150 && hover_id <= 156) ? ( sset(ubsl(usel, 1), hover_id - 150); upd = 1; )
@@ -1038,7 +1052,7 @@ mouse_wheel != 0 ? (
 last_lb = lb; last_rb = rb;
 unb = clamp(floor(slider1 + 0.5), 1, 4);
 usel = clamp(floor(slider10 + 0.5), 0, unb - 1);
-ums = slider63 > 0; usd = ums && slider64 > 0;
+ums = ubms(usel); usd = ums && slider64 > 0;
 knob_list(usel);
 _kr = 22 * SC;
 _ks = min(86 * SC, (WW - 28 * SC) / kn);
@@ -1079,25 +1093,28 @@ loop(9,
   _i < 8 ? ( _f < 1000 ? sprintf(#s, "%d", _f) : sprintf(#s, "%dk", _f / 1000); text_c(#s, _xx - 20 * SC, fy + fmh - 15 * SC, 40 * SC, 14 * SC); );
   _i += 1;
 );
+_b = 0; _alg = 0; loop(unb, ubms(_b) ? _alg = 1; _b += 1; );   // alguna banda en Mid/Side: el rotulo de todas dice su modo
 _b = 0;
 loop(unb,
-  _xa = _b == 0 ? hx : f2x(ucross(_b - 1)); _xb = _b == unb - 1 ? hx + hgw : f2x(ucross(_b));
+  _ubm = ubms(_b); _q0 = 11 + 13 * _b; _xa = _b == 0 ? hx : f2x(ucross(_b - 1)); _xb = _b == unb - 1 ? hx + hgw : f2x(ucross(_b));
   // en Mid/Side: la banda elegida muestra el canal en pantalla; las demas, los canales que estan saturando
-  _all = ums && _b != usel; _om = !slider(11 + 13 * _b + 12); _os = !slider(65 + 13 * _b + 12);
-  _byp = _all ? !_om && !_os : slider(ubsl(_b, 12));
-  _solo = _all ? slider(11 + 13 * _b + 11) || slider(65 + 13 * _b + 11) : slider(ubsl(_b, 11));
-  _q = _all ? ( _om ? 11 : 65 ) + 13 * _b : ubsl(_b, 0);       // de donde salen el tipo y el empuje del rotulo
+  _all = _ubm && _b != usel; _om = !slider(11 + 13 * _b + 12); _os = !slider(65 + 13 * _b + 12);
+  _qv = _b == usel ? ubsl(_b, 0) : _q0;
+  _byp = _all ? !_om && !_os : slider(_qv + 12);
+  _solo = _all ? slider(11 + 13 * _b + 11) || slider(65 + 13 * _b + 11) : slider(_qv + 11);
+  _q = _all ? ( _om ? 11 : 65 ) + 13 * _b : _qv;       // de donde salen el tipo y el empuje del rotulo
   _byp ? gfx_set(0.5, 0.5, 0.55, 0.08) : band_rgb(_b, _b == usel ? 0.26 : 0.12);
   gfx_rect(_xa, fy, _xb - _xa, fmh, 1);
   _b == usel ? ( band_rgb(_b, 1); gfx_rect(_xa, fy, _xb - _xa, 3 * SC, 1); );
   // lo que agrega la banda (maximo reciente), como barra desde abajo
-  _ad = a2db(_all ? max(BADD[_b], BADD[_b + 4]) : BADD[_b + (usd ? 4 : 0)]); BADD[_b] *= 0.85; BADD[_b + 4] *= 0.85;
+  _ad = a2db(_all ? max(BADD[_b], BADD[_b + 4]) : BADD[_b + (_b == usel && usd ? 4 : 0)]); BADD[_b] *= 0.85; BADD[_b + 4] *= 0.85;
   _ad > -60 ? ( band_rgb(_b, 0.55); _hb = (fmh - 22 * SC) * clamp((_ad + 60) / 60, 0, 1);
     gfx_rect(_xa + 4 * SC, fy + fmh - 18 * SC - _hb, max(_xb - _xa - 8 * SC, 2 * SC), _hb, 1); );
   _xb - _xa > 60 * SC ? (
     fnt(4); _b == usel ? band_rgb(_b, 1) : gfx_set(0.80, 0.82, 0.88, 1);
     sprintf(#s, "%d  ", _b + 1);
-    ums && !(_all && _byp) ? strcat(#s, _all ? ( _om && _os ? "MID + SIDE" : _om ? "MID  " : "SIDE  " ) : usd ? "SIDE  " : "MID  ");
+    _alg && !_ubm ? strcat(#s, "L/R  ") :
+    _ubm && !(_all && _byp) ? strcat(#s, _all ? ( _om && _os ? "MID + SIDE" : _om ? "MID  " : "SIDE  " ) : usd ? "SIDE  " : "MID  ");
     _byp ? strcat(#s, "BYPASS") : !(_all && _om && _os) ? (
       sprintf(#s2, "%s +%.0f", type_name(slider(_q + 1)), slider(_q)); strcat(#s, #s2);
       slider(_q + 8) ? strcat(#s, "  ARMONICOS");

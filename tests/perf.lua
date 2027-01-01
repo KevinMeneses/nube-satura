@@ -1,4 +1,4 @@
--- CPU: 10 instancias en cada configuracion, render de 60 s del premaster de Nube baja. Escribe tests/out/perf.txt
+-- CPU: 4 instancias en cada configuracion, render de 20 s del premaster de Nube baja. Escribe tests/out/perf.txt
 local OUT = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") .. "/out"
 local AUDIO = os.getenv("HOME") .. "/Music/ClaudeBeats/Mezcla/nube_baja_mezcla_premaster_X20.wav"
 os.execute('mkdir -p "' .. OUT .. '"')
@@ -8,7 +8,7 @@ reaper.Main_OnCommand(40859, 0)
 reaper.InsertTrackAtIndex(0, false); local tr = reaper.GetTrack(0, 0)
 local item = reaper.AddMediaItemToTrack(tr); local take = reaper.AddTakeToMediaItem(item)
 reaper.SetMediaItemTake_Source(take, reaper.PCM_Source_CreateFromFile(AUDIO))
-reaper.SetMediaItemInfo_Value(item, "D_LENGTH", 60)
+reaper.SetMediaItemInfo_Value(item, "D_LENGTH", 20)
 local function render(name, nfx, params)
   while reaper.TrackFX_GetCount(tr) > 0 do reaper.TrackFX_Delete(tr, 0) end
   for k = 1, nfx do
@@ -29,14 +29,15 @@ local cfg = {
   {"4 bandas, 4x", {[1] = 4}},
   {"M/S 1 banda, cinta, 4x", {[63] = 1, [B(0, 1)] = 1, [S(0, 1)] = 1, [S(0, 12)] = 0}},
   {"M/S 4 bandas, 4x", {[63] = 1, [1] = 4, [S(0, 12)] = 0, [S(1, 12)] = 0, [S(2, 12)] = 0, [S(3, 12)] = 0}},
+  {"2 L/R + 2 M/S, 4x", {[1] = 4, [118] = 2, [120] = 2, [S(1, 12)] = 0, [S(3, 12)] = 0}},
   {"4 bandas, 8x", {[1] = 4, [5] = 2}},
   {"4 bandas, fuzz, 3 etapas, foco, 8x", {[1] = 4, [5] = 2, [B(0, 1)] = 5, [B(1, 1)] = 5, [B(2, 1)] = 5, [B(3, 1)] = 5,
     [B(0, 3)] = 3, [B(1, 3)] = 3, [B(2, 3)] = 3, [B(3, 3)] = 3, [B(0, 5)] = 6, [B(1, 5)] = 6, [B(2, 5)] = 6, [B(3, 5)] = 6}},
 }
 f:write(string.format("sin plugin %.2f s\n", t0))
 for i, c in ipairs(cfg) do
-  local t = render("perf_" .. i, 10, c[2])
-  f:write(string.format("%-32s %.2f %% de un nucleo por instancia\n", c[1], (t - t0) / 60 / 10 * 100))
+  local t = render("perf_" .. i, 4, c[2])
+  f:write(string.format("%-32s %.2f %% de un nucleo por instancia\n", c[1], (t - t0) / 20 / 4 * 100))
 end
 reaper.Main_SaveProjectEx(0, OUT .. "/_tmp_perf.rpp", 0); reaper.Main_openProject("noprompt:" .. OUT .. "/_tmp_perf.rpp"); reaper.Main_OnCommand(40860, 0)
 f:write("done\n"); f:close()

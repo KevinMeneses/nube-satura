@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.."
 PY=${NUBE_PY:-python3}   # necesita numpy, scipy y soundfile
 [ -f tests/signals/s50_m6.wav ] || $PY tests/make_signals.py
-# tests/run.sh perf = CPU (tests/perf.lua, 10 instancias por configuracion; escribe tests/out/perf.txt)
+# tests/run.sh perf = CPU (tests/perf.lua, 4 instancias por configuracion; escribe tests/out/perf.txt)
 # tests/run.sh var = CPU rapido de variantes (tests/perf_var.lua lee tests/out/perf_cfg.txt; los .jsfx de tests/out/var/
 #   se enlazan en Effects/Nube Satura Dev con su nombre y se borran al terminar)
 mkdir -p tests/out
