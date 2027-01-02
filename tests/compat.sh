@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Un proyecto guardado con la 2.1 (26bff0f) suena igual en esta version: render con la 2.1, su estado pasa a la nueva, render y resta.
+# Un proyecto guardado con la 2.1 (26bff0f) o la 2.2 (tests/compat.sh db7373a) suena igual en esta version: render con la vieja, su estado pasa a la nueva, render y resta.
 cd "$(dirname "$0")/.."; PY=${NUBE_PY:-python3}; mkdir -p tests/out
 DEV="$HOME/Library/Application Support/REAPER/Effects/Nube Satura Dev"
-git show 26bff0f:nube_satura.jsfx > tests/out/satura_21.jsfx
+git show ${1:-26bff0f}:nube_satura.jsfx > tests/out/satura_21.jsfx
 until mkdir /tmp/nube-reaper.lock 2>/dev/null; do sleep 2; done
 mkdir -p "$DEV"; ln -sf "$PWD/tests/out/satura_21.jsfx" "$DEV/satura_21.jsfx"; ln -sf "$PWD/nube_satura.jsfx" "$DEV/nube_satura.jsfx"
 trap 'rmdir /tmp/nube-reaper.lock; rm -f "$DEV/satura_21.jsfx" "$DEV/nube_satura.jsfx"; rmdir "$DEV" 2>/dev/null' EXIT

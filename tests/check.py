@@ -59,7 +59,7 @@ for p in sorted(D.glob("*.wav")):
 def src_of(name):
     if name.startswith("demo"): return {"24": "f_master", "25": "f_synth", "26": "f_bateria", "27": "f_voces"}[name[4:6]]
     return "808" if name in ("m_harm12", "m_harm24", "phone808") or name.startswith("ms_mono") else "s50_m6" if name.startswith("fund") else \
-        "burst" if name.startswith(("latency", "ms_latency")) else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
+        "burst" if name.startswith(("latency", "ms_latency", "pq_latency")) else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
 
 print("\n-- contra el modelo en numpy (mismo algoritmo, muestra a muestra)")
 worst, nm, wname = -400, 0, ""
@@ -94,6 +94,8 @@ if has("null_bypass4"):
     inrange("4 bandas en bypass: respuesta plana (desvio maximo dB, todo el espectro)", np.max(np.abs(db(H[1:]))), 0, 0.001)
 if has("ms_null"):
     y = load("ms_null"); inrange("Mid/Side con todo en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
+for n in ("pq_null", "pq_null_byp"):
+    if has(n): y = load(n); inrange(f"Parametrico, {'sin puntos' if n == 'pq_null' else 'puntos en bypass o mezcla 0'} = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
 if has("mb_null"):
     y = load("mb_null"); inrange("una banda en Mid/Side en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
 if has("mb_todas") and has("ms_b4"): inrange("las 4 bandas en Mid/Side = Mid/Side general (dB)", db(np.abs(load("mb_todas") - load("ms_b4")).max()), -400, -300)
@@ -130,6 +132,7 @@ for t in range(7):
         inrange(f"{TYPES[t]}, +9 dB, 4x: aliasing total (dB)", r[1][0], -400, -80)
         inrange(f"{TYPES[t]}, +18 dB, 8x: aliasing total (dB)", r18[0], -400, -70)
     inrange(f"{TYPES[t]}, +9 dB: el 4x lo baja (dB)", r[0][0] - r[1][0], 20, 400)
+if has("alias_pq"): inrange("Parametrico, duro +9 dB, 4x: aliasing total (dB)", alias(load("alias_pq"), 7019)[0], -400, -80)
 print("    (entre parentesis: la linea plegada mas alta)")
 if has("alias_music_os") and has("alias_music_off"):
     # referencia sin aliasing: los mismos filtros de 4x, pero la curva se evalua 8 veces mas arriba (32x) y vuelve a 4x
@@ -148,7 +151,7 @@ if has("alias_music_os") and has("alias_music_off"):
 
 print("\n-- presets (musica)")
 xm = sig("music")
-for k in range(1, 28):
+for k in range(1, 32):
     if not has(f"preset{k}"): continue
     y = load(f"preset{k}"); x = xm[:len(y)]
     print(f"    {k:2d} {NAMES[k - 1]:40s} pico {db(np.abs(y).max()):6.1f} dBFS   LUFS {lufs(y) - lufs(x):+5.1f} (contra la entrada)")

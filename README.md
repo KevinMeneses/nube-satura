@@ -13,13 +13,16 @@ hard, **overdrive** (asymmetric pedal clipping), **fuzz** (near-square clipping 
 series, a **focus** EQ that boosts a frequency before the curve and removes it after (so that zone breaks up first
 without changing the clean tone), mix, level, solo, bypass and a **harmonics only** option (adds just what the
 saturation creates, without the fundamental: an 808 is heard on a phone while the sub stays untouched). Optional
-automatic gain compensation, 4x or 8x internal oversampling (33 samples of latency). 27 presets for 808s, bass, vocals,
-drums, master, multiband, overdrive and mid/side.
+automatic gain compensation, 4x or 8x internal oversampling (33 samples of latency). 31 presets for 808s, bass, vocals,
+drums, master, multiband, overdrive, mid/side and parametric.
+
+**Parametric mode** (2.3): instead of adjacent bands, place up to 4 points on a live spectrum, like in an EQ. Each point
+saturates only its zone (bell, lows or highs) and everything else passes untouched. Height is how much it saturates, not gain.
 
 **Mid/Side**, per band (2.2: each band can be L/R or Mid/Side on its own): a Mid/Side band gets a second full set of settings for the sides, so the
 center can stay clean while the sides go through tape, or the other way around. The same knobs show the mid or the side,
 and one button copies a band's settings to the other channel. Whatever you do to the sides never changes the mono sum.
-Projects saved with 2.0 or 2.1 sound the same.
+Projects saved with 2.0, 2.1 or 2.2 sound the same.
 
 Version 2.0 replaces the three modes of 1.x: *sub harmonics* is now a preset (two bands, the low one in harmonics
 only), and *old radio / lo-fi* will move to its own plugin (Nube Lofi). Projects saved with 1.x do not load their
@@ -77,6 +80,21 @@ Satura la banda, le quita la fundamental con un pasa-altos (12 dB/oct, o 24 dB/o
 solo esos armónicos a la banda original con el volumen de *Armónicos*. Es lo que hacía el modo "Armónicos del sub":
 con la banda grave así y la de arriba en bypass, el sub queda igual y se le agrega lo que un parlante chico sí suena.
 
+### Modo Paramétrico
+
+![Modo Paramétrico](docs/captura_parametrico.png)
+
+Con el botón **Parametrico** de arriba, en vez de bandas pegadas pones hasta 4 puntos sobre el espectro en vivo, como en un EQ.
+Cada punto toma su zona, la satura y suma solo la diferencia: salida = entrada + Σ (zona saturada − zona). Lo que no toca ningún
+punto pasa intacto, sin el giro de fase de los cortes, y los puntos se pueden cruzar.
+- **Doble clic** = punto nuevo; doble clic en un punto = quitarlo. **Arrastrar** a los lados = frecuencia; arriba = empuje (Shift =
+  solo el empuje). **Rueda** = ancho. La altura es cuánto satura, no cuánto volumen sube.
+- **Formas**: Campana, Graves (todo lo de abajo) y Agudos (todo lo de arriba). El ancho solo cuenta en Campana.
+- Cada punto tiene su tipo, empuje, asimetría, etapas, mezcla, volumen, solo armónicos, solo, bypass y su L/R o Mid/Side (centro y
+  lados comparten frecuencia, ancho y forma). No usa *Foco*: el punto ya elige la zona.
+- **Solo** deja oír únicamente la zona del punto, ya saturada. Para oír solo lo que cambia está *Escuchar cambios*.
+- Bandas y Paramétrico guardan ajustes separados: pasar de uno a otro no borra nada.
+
 ### Mid/Side
 El botón **L / R | Mid / Side** (a la derecha de los tipos) cambia qué se satura **en la banda en pantalla**; cada banda tiene su
 propio modo (2.2) y **Shift+clic** lo pone en todas. En L/R los dos canales pasan por los
@@ -121,6 +139,7 @@ grave.
 | Elegir banda | Clic en su zona del mapa o en su botón |
 | Perillas | Arrastra arriba/abajo o usa la rueda; **Shift** = fino; **doble clic** = valor por defecto |
 | Mid/Side (por banda) | Botones a la derecha de los tipos: *L / R* o *Mid / Side* (Shift+clic = todas las bandas); luego *Mid*, *Side* y *Copiar* |
+| Puntos (Paramétrico) | Doble clic = poner o quitar; arrastrar = frecuencia y empuje; rueda = ancho |
 | Oversampling | Botón de arriba: sin / 4x / 8x |
 | Presets | Botón *Presets* o clic derecho en la gráfica |
 | Reiniciar máximos | Clic en los medidores |
@@ -155,6 +174,10 @@ grave.
 | Synth ancho - lados sucios | Mid/Side, corte 250: mid válvula +4; side overdrive +28, foco 1.8 kHz, mezcla 65 % |
 | Bus de bateria - centro pegado / aire a los lados | Mid/Side, corte 3 kHz: mid cinta +6 / +3; side solo arriba, válvula +24, mezcla 70 % |
 | Voces dobladas - lados valvula | Mid/Side, corte 300: mid intacto; side válvula +24, foco 2.5 kHz, mezcla 70 % |
+| Parametrico: voz - presencia | Campana 3.2 kHz válvula +20 al 60 %; agudos desde 9 kHz, cinta +14 al 50 % |
+| Parametrico: 808 - medios que se oyen | Graves hasta 100 Hz en solo armónicos (válvula +12); campana 700 Hz overdrive +18 al 70 % |
+| Parametrico: master - brillo en los lados | Agudos desde 5 kHz, solo en los lados: cinta +26 al 80 % |
+| Parametrico: bateria - cuerpo y aire | Campana 200 Hz cinta +12 al 80 %; agudos desde 7 kHz: centro cinta +6, lados válvula +20 |
 | Por defecto | 1 banda, suave +6, 4x, volumen compensado |
 
 ## Pruebas
@@ -171,6 +194,8 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
   saturar el side no cambia la suma mono (−163 dB). El estado guardado con la 2.0 carga sin diferencias.
 - **Modo por banda**: bandas L/R y Mid/Side mezcladas contra el modelo (con solo, escuchar cambios, foco y armónicos): −157 dB
   o menos. `tests/compat.sh` pasa 9 estados guardados de la 2.1 a esta versión: la diferencia no llega a −160 dB.
+- **Paramétrico**: contra el modelo con 1 a 4 puntos cruzados, Mid/Side, solo y escuchar cambios: −156 dB o menos; sin puntos =
+  entrada (−300 dB). `tests/ui_param.py` prueba los puntos con un mouse simulado.
 - **Cruces**: 4 bandas en bypass = entrada con la misma energía (±0.01 dB) y respuesta plana (el modelo con un impulso:
   0.000 dB de desvío).
 - **La fundamental no se toca**: seno de 50 Hz, solo armónicos 24 dB/oct con +12 dB: la fundamental cambia +0.07 dB;
@@ -196,7 +221,7 @@ el que está abierto; desde un worktree prueba un enlace aparte (`Effects/Nube S
 - Latencia compensada con y sin oversampling y con 4 bandas a 8x (la ráfaga empieza en la muestra 48000 exacta); mezcla
   0 = entrada exacta (−300 dB).
 - CPU (% de un núcleo por instancia; `tests/run.sh var`, 2 instancias, 30 s): 1 banda 4x 2.5 %, 1 banda duro con 3
-  etapas 8x 14 %, 4 bandas 4x 15 %, 4 bandas 8x 26 %, 4 bandas fuzz con 3 etapas y foco 8x 63 %. Cada banda tiene su
+  etapas 8x 14 %, 4 bandas 4x 15 %, 4 bandas 8x 26 %, 4 bandas fuzz con 3 etapas y foco 8x 63 %. Paramétrico a 4x: 1 punto 3.6 %, 4 puntos 14.5 %. Cada banda tiene su
   propio oversampling: con muchas bandas, mejor 4x. Mid/Side cuesta lo mismo que L/R
   (4 bandas 4x: 15.7 % contra 15.5 %). (Con un solo filtro Kaiser y bucles eran 5.5 / 22 / 26 / 53 / 90 %.)
 - `tests/ui_test.py`: la interfaz en un REAPER propio, con un mouse simulado que no mueve el tuyo (`--mouse` usa el de verdad y
