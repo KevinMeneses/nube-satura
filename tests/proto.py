@@ -7,7 +7,8 @@ Sliders: 1 bandas, 2-4 cruces, 5 oversampling, 6 escuchar cambios, 7 salida, 8 c
 +5 foco (dB), +6 mezcla, +7 volumen, +8 solo armonicos, +9 pasa-altos de los armonicos, +10 armonicos (dB), +11 solo,
 +12 bypass. 63 estereo (0 L/R, 1 Mid/Side), 64 canal en pantalla; side de la banda b desde 65 + 13 b, mismos campos.
 117 + b: modo de la banda b (0 como el general, 1 L/R, 2 Mid/Side).
-121: 0 Bandas, 1 Parametrico; punto p desde 122 + 4 p: +0 activo, +1 frecuencia, +2 ancho (octavas), +3 forma."""
+121: 0 Bandas, 1 Parametrico; punto p desde 122 + 4 p: +0 activo, +1 frecuencia, +2 ancho (octavas), +3 forma.
+Sus 13 ajustes desde 138 + 13 p (L/R o mid) y 190 + 13 p (side); 242 + p: 0 L/R, 1 Mid/Side."""
 import numpy as np
 from scipy.signal import lfilter
 
@@ -20,9 +21,10 @@ for _b in range(NB):
 def S(b, k): return BS + BW * b + k
 def SS(b, k): return 65 + BW * b + k      # los mismos 13 ajustes, del side
 DEF.update({63: 0, 64: 0, 117: 0, 118: 0, 119: 0, 120: 0, 121: 0})
-for _b in range(NB): DEF.update({122 + 4 * _b: 0, 123 + 4 * _b: (100, 500, 2000, 8000)[_b], 124 + 4 * _b: 1.5, 125 + 4 * _b: 0})
+for _b in range(NB): DEF.update({122 + 4 * _b: 0, 123 + 4 * _b: (100, 500, 2000, 8000)[_b], 124 + 4 * _b: 1.5, 125 + 4 * _b: 0, 242 + _b: 0})
 for _b in range(NB):
     for _k, _v in enumerate(BDEF): DEF[SS(_b, _k)] = 1 if _k == 12 else _v
+for _k in range(52): DEF[138 + _k] = DEF[11 + _k]; DEF[190 + _k] = DEF[65 + _k]      # los puntos tienen sus propios ajustes
 VC = 0.35; VA = VC / np.sqrt(1 + VC * VC); VG = (1 + VC * VC) ** 1.5
 TYPES = ["Suave", "Cinta", "Valvula", "Duro", "Overdrive", "Fuzz", "Foldback"]
 
@@ -192,6 +194,9 @@ def modo(p, b): return p[117 + b] == 2 if p[117 + b] else p[63] > 0
 def model(x, p_):
     """en una banda Mid/Side sus ajustes valen para el mid y los de SS(b, k) para el side"""
     p = dict(DEF); p.update(p_)
+    if p[121]:      # desde aqui los ajustes de cada punto se leen como los de una banda
+        for k in range(52): p[11 + k] = p[138 + k]; p[65 + k] = p[190 + k]
+        for b in range(4): p[117 + b] = 1 + p[242 + b]
     L = {0: 0, 1: 4, 2: 8}[int(p[5])]; K = OSLAT if L else 0
     n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))]); par = p[121] > 0
     act = [b for b in range(4) if p[122 + 4 * b]] if par else list(range(int(p[1])))
@@ -221,7 +226,8 @@ NAMES = ["Pies en la arena - kick largo", "808 - que se oiga en el celular", "80
          "Voz - cuerpo limpio, presencia saturada", "Voz distorsionada", "Guitarra / synth sucio", "Overdrive - pedal",
          "Fuzz - total", "Master multibanda - pegamento", "Por defecto",
          "Master - centro limpio, lados cinta", "Synth ancho - lados sucios",
-         "Bus de bateria - centro pegado, aire a los lados", "Voces dobladas - lados valvula"]
+         "Bus de bateria - centro pegado, aire a los lados", "Voces dobladas - lados valvula", "Parametrico: voz - presencia", "Parametrico: 808 - medios que se oyen",
+         "Parametrico: master - brillo en los lados", "Parametrico: bateria - cuerpo y aire"]
 
 
 def preset(n):

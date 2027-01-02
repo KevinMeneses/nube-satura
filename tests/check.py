@@ -132,6 +132,7 @@ for t in range(7):
         inrange(f"{TYPES[t]}, +9 dB, 4x: aliasing total (dB)", r[1][0], -400, -80)
         inrange(f"{TYPES[t]}, +18 dB, 8x: aliasing total (dB)", r18[0], -400, -70)
     inrange(f"{TYPES[t]}, +9 dB: el 4x lo baja (dB)", r[0][0] - r[1][0], 20, 400)
+if has("alias_pq"): inrange("Parametrico, duro +9 dB, 4x: aliasing total (dB)", alias(load("alias_pq"), 7019)[0], -400, -80)
 print("    (entre parentesis: la linea plegada mas alta)")
 if has("alias_music_os") and has("alias_music_off"):
     # referencia sin aliasing: los mismos filtros de 4x, pero la curva se evalua 8 veces mas arriba (32x) y vuelve a 4x
@@ -150,7 +151,7 @@ if has("alias_music_os") and has("alias_music_off"):
 
 print("\n-- presets (musica)")
 xm = sig("music")
-for k in range(1, 28):
+for k in range(1, 32):
     if not has(f"preset{k}"): continue
     y = load(f"preset{k}"); x = xm[:len(y)]
     print(f"    {k:2d} {NAMES[k - 1]:40s} pico {db(np.abs(y).max()):6.1f} dBFS   LUFS {lufs(y) - lufs(x):+5.1f} (contra la entrada)")

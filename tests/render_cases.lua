@@ -11,6 +11,7 @@ local function B(b, k) return 11 + 13 * b + k end
 local function S(b, k) return 65 + 13 * b + k end   -- los del side
 
 local function Q(p, k) return 122 + 4 * p + k end   -- los del punto p
+local function PB(p, k) return 138 + 13 * p + k end local function PS(p, k) return 190 + 13 * p + k end
 
 -- {nombre, señal, parámetros (número de slider = valor), segundos}
 local CASES = {
@@ -50,15 +51,17 @@ local CASES = {
                           [B(3, 1)] = 1, [S(1, 12)] = 0, [S(1, 0)] = 18, [S(1, 1)] = 4, [S(2, 12)] = 0, [S(2, 8)] = 1, [S(2, 0)] = 12, [S(2, 9)] = 1500, [S(2, 10)] = 4,
                           [S(3, 12)] = 0, [S(3, 0)] = 24, [S(3, 1)] = 1, [S(3, 6)] = 60}, 8},
   -- modo Parametrico (121); punto p: Q(p, 0 activo, 1 frecuencia, 2 ancho, 3 forma)
-  {"pq_uno", "music.wav", {[121] = 1, [Q(0, 0)] = 1, [Q(0, 1)] = 800, [Q(0, 2)] = 1, [B(0, 0)] = 24, [B(0, 1)] = 4, [B(0, 5)] = 9}, 8},
-  {"pq_cuatro", "music.wav", {[121] = 1, [1] = 2, [5] = 2, [7] = -2, [Q(0, 0)] = 1, [Q(0, 1)] = 120, [Q(0, 3)] = 1, [B(0, 0)] = 12, [B(0, 1)] = 1, [Q(1, 0)] = 1, [Q(1, 1)] = 900, [Q(1, 2)] = 2, [B(1, 0)] = 18, [B(1, 1)] = 5,
-                              [Q(2, 0)] = 1, [Q(2, 1)] = 1400, [Q(2, 2)] = 0.5, [118] = 2, [119] = 2, [S(1, 12)] = 0, [S(1, 0)] = 24, [S(1, 1)] = 2, [B(2, 12)] = 1, [S(2, 12)] = 0, [S(2, 0)] = 30, [S(2, 7)] = 3,
-                              [Q(3, 0)] = 1, [Q(3, 1)] = 5000, [Q(3, 3)] = 2, [B(3, 0)] = 15, [B(3, 1)] = 2, [B(3, 6)] = 50}, 8},
-  {"pq_sin_os", "music.wav", {[121] = 1, [5] = 0, [Q(3, 0)] = 1, [Q(3, 1)] = 15000, [Q(3, 2)] = 3, [B(3, 0)] = 20, [B(3, 8)] = 1, [B(3, 9)] = 1000, [Q(1, 0)] = 1, [B(1, 0)] = 12}, 8},
-  {"pq_solo", "music.wav", {[121] = 1, [Q(0, 0)] = 1, [B(0, 0)] = 12, [Q(1, 0)] = 1, [B(1, 0)] = 18, [B(1, 11)] = 1, [B(2, 11)] = 1}, 8},
-  {"pq_delta", "music.wav", {[121] = 1, [6] = 1, [Q(1, 0)] = 1, [B(1, 0)] = 18, [B(1, 1)] = 1}, 8},
-  {"pq_null", "music.wav", {[121] = 1}, 8},
-  {"pq_null_byp", "music.wav", {[121] = 1, [Q(0, 0)] = 1, [Q(1, 0)] = 1, [B(0, 12)] = 1, [B(1, 6)] = 0, [B(1, 0)] = 30}, 8},
+  {"pq_uno", "music.wav", {[121] = 1, [Q(0, 0)] = 1, [Q(0, 1)] = 800, [Q(0, 2)] = 1, [PB(0, 0)] = 24, [PB(0, 1)] = 4, [PB(0, 5)] = 9}, 8},
+  {"pq_cuatro", "music.wav", {[121] = 1, [1] = 2, [5] = 2, [7] = -2, [Q(0, 0)] = 1, [Q(0, 1)] = 120, [Q(0, 3)] = 1, [PB(0, 0)] = 12, [PB(0, 1)] = 1, [Q(1, 0)] = 1, [Q(1, 1)] = 900, [Q(1, 2)] = 2, [PB(1, 0)] = 18, [PB(1, 1)] = 5,
+                              [Q(2, 0)] = 1, [Q(2, 1)] = 1400, [Q(2, 2)] = 0.5, [243] = 1, [244] = 1, [PS(1, 12)] = 0, [PS(1, 0)] = 24, [PS(1, 1)] = 2, [PB(2, 12)] = 1, [PS(2, 12)] = 0, [PS(2, 0)] = 30, [PS(2, 7)] = 3,
+                              [Q(3, 0)] = 1, [Q(3, 1)] = 5000, [Q(3, 3)] = 2, [PB(3, 0)] = 15, [PB(3, 1)] = 2, [PB(3, 6)] = 50}, 8},
+  {"pq_sin_os", "music.wav", {[121] = 1, [5] = 0, [Q(3, 0)] = 1, [Q(3, 1)] = 15000, [Q(3, 2)] = 3, [PB(3, 0)] = 20, [PB(3, 8)] = 1, [PB(3, 9)] = 1000, [Q(1, 0)] = 1, [PB(1, 0)] = 12}, 8},
+  {"pq_solo", "music.wav", {[121] = 1, [Q(0, 0)] = 1, [PB(0, 0)] = 12, [Q(1, 0)] = 1, [PB(1, 0)] = 18, [PB(1, 11)] = 1, [PB(2, 11)] = 1}, 8},
+  {"pq_delta", "music.wav", {[121] = 1, [6] = 1, [Q(1, 0)] = 1, [PB(1, 0)] = 18, [PB(1, 1)] = 1}, 8},
+  {"pq_null", "music.wav", {[121] = 1, [1] = 4, [B(0, 0)] = 30, [B(1, 11)] = 1, [63] = 1, [117] = 2}, 8},
+  {"pq_null_byp", "music.wav", {[121] = 1, [Q(0, 0)] = 1, [Q(1, 0)] = 1, [PB(0, 12)] = 1, [PB(1, 6)] = 0, [PB(1, 0)] = 30}, 8},
+  {"pq_bandas", "music.wav", {[Q(0, 0)] = 1, [PB(0, 0)] = 40, [PB(0, 11)] = 1, [242] = 1, [B(0, 0)] = 12}, 8},
+  {"alias_pq", "s7019_m6.wav", {[121] = 1, [8] = 0, [Q(0, 0)] = 1, [Q(0, 1)] = 7019, [PB(0, 0)] = 9, [PB(0, 1)] = 3}},
   {"pq_latency", "burst.wav", {[121] = 1, [Q(1, 0)] = 1}},
   -- Mid/Side, teoria
   {"ms_null", "music.wav", {[63] = 1, [B(0, 12)] = 1}, 8},
@@ -83,7 +86,7 @@ for t = 0, 6 do
   end
   CASES[#CASES + 1] = {"alias18_7019_t" .. t .. "_os2", "s7019_m6.wav", {[8] = 0, [B(0, 0)] = 18, [B(0, 1)] = t, [5] = 2}}
 end
-for p = 1, 27 do CASES[#CASES + 1] = {"preset" .. p, "music.wav", {[PRESET] = p}, 8} end
+for p = 1, 31 do CASES[#CASES + 1] = {"preset" .. p, "music.wav", {[PRESET] = p}, 8} end
 -- para escuchar los presets Mid/Side con su fuente (tests/make_fuentes_ms.py); solo con NUBE_CASE=demo. d = lo que agrega
 for p, f in pairs({[24] = "f_master", [25] = "f_synth", [26] = "f_bateria", [27] = "f_voces"}) do
   CASES[#CASES + 1] = {"demo" .. p, f .. ".wav", {[PRESET] = p}}
@@ -130,7 +133,7 @@ for _, c in ipairs(CASES) do
     reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", name, true)
     reaper.Main_OnCommand(42230, 0)
     local vals = {}
-    for k = 1, 137 do vals[#vals + 1] = string.format("%d=%g", k, reaper.TrackFX_GetParam(tr, fx, k - 1)) end
+    for k = 1, 245 do vals[#vals + 1] = string.format("%d=%g", k, reaper.TrackFX_GetParam(tr, fx, k - 1)) end
     log("caso", name, table.concat(vals, " "))
   end
 end
