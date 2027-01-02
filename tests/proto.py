@@ -6,7 +6,8 @@ Sliders: 1 bandas, 2-4 cruces, 5 oversampling, 6 escuchar cambios, 7 salida, 8 c
 10 banda en pantalla; banda b (0..3) desde 11 + 13 b: +0 empuje, +1 tipo, +2 asimetria, +3 etapas, +4 foco (Hz),
 +5 foco (dB), +6 mezcla, +7 volumen, +8 solo armonicos, +9 pasa-altos de los armonicos, +10 armonicos (dB), +11 solo,
 +12 bypass. 63 estereo (0 L/R, 1 Mid/Side), 64 canal en pantalla; side de la banda b desde 65 + 13 b, mismos campos.
-117 + b: modo de la banda b (0 como el general, 1 L/R, 2 Mid/Side)."""
+117 + b: modo de la banda b (0 como el general, 1 L/R, 2 Mid/Side).
+121: 0 Bandas, 1 Parametrico; punto p desde 122 + 4 p: +0 activo, +1 frecuencia, +2 ancho (octavas), +3 forma."""
 import numpy as np
 from scipy.signal import lfilter
 
@@ -18,7 +19,8 @@ for _b in range(NB):
     for _k, _v in enumerate(BDEF): DEF[BS + BW * _b + _k] = _v
 def S(b, k): return BS + BW * b + k
 def SS(b, k): return 65 + BW * b + k      # los mismos 13 ajustes, del side
-DEF.update({63: 0, 64: 0, 117: 0, 118: 0, 119: 0, 120: 0})
+DEF.update({63: 0, 64: 0, 117: 0, 118: 0, 119: 0, 120: 0, 121: 0})
+for _b in range(NB): DEF.update({122 + 4 * _b: 0, 123 + 4 * _b: (100, 500, 2000, 8000)[_b], 124 + 4 * _b: 1.5, 125 + 4 * _b: 0})
 for _b in range(NB):
     for _k, _v in enumerate(BDEF): DEF[SS(_b, _k)] = 1 if _k == 12 else _v
 VC = 0.35; VA = VC / np.sqrt(1 + VC * VC); VG = (1 + VC * VC) ** 1.5
@@ -179,21 +181,32 @@ def band_out(xb, q, L, K, autog):
     return out * 10 ** (q[7] / 20), dry
 
 
+def zona(x, f, oct_, fo):
+    """lo que toma un punto: pasa-banda x 2 (campana), pasa-bajos (graves) o pasa-altos (agudos) de 2o orden"""
+    w = 2 * np.pi * min(f, SR * 0.45) / SR; c, sn = np.cos(w), np.sin(w)
+    if fo == 0:
+        al = sn / (2 * np.sqrt(np.sqrt(2) - 1) / (2 ** (oct_ / 2) - 2 ** (-oct_ / 2))); ba = ([al, 0, -al], [1 + al, -2 * c, 1 - al]); return filt(ba, filt(ba, x))
+    al = sn / np.sqrt(2); k = 1 - c if fo == 1 else 1 + c; g = 1 if fo == 1 else -1
+    return filt(([k / 2, g * k, k / 2], [1 + al, -2 * c, 1 - al]), x)
 def modo(p, b): return p[117 + b] == 2 if p[117 + b] else p[63] > 0
 def model(x, p_):
     """en una banda Mid/Side sus ajustes valen para el mid y los de SS(b, k) para el side"""
     p = dict(DEF); p.update(p_)
     L = {0: 0, 1: 4, 2: 8}[int(p[5])]; K = OSLAT if L else 0
-    n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))]); nb = int(p[1])
-    anysolo = any(p[S(b, 11)] or (modo(p, b) and p[SS(b, 11)]) for b in range(nb))
+    n0 = len(x); x = np.concatenate([x, np.zeros((K, 2))]); par = p[121] > 0
+    act = [b for b in range(4) if p[122 + 4 * b]] if par else list(range(int(p[1])))
+    zonas = [(b, zona(x, p[123 + 4 * b], p[124 + 4 * b], p[125 + 4 * b])) for b in act] if par else list(enumerate(split(x, p)))
+    anysolo = any(p[S(b, 11)] or (modo(p, b) and p[SS(b, 11)]) for b in act)
     y = np.zeros_like(x); d = np.zeros_like(x)
-    for b, xb in enumerate(split(x, p)):
+    for b, xb in zonas:
         l, r = xb[:, :1], xb[:, 1:]
         # cada parte: senal, sus ajustes y como vuelve a (L, R)
         for xc, f, w in ([((l + r) / 2, S, (1, 1)), ((l - r) / 2, SS, (1, -1))] if modo(p, b) else [(xb, S, (1, 1))]):
             q = [p[f(b, k)] for k in range(BW)]
+            if par: q[5] = 0
             if anysolo and not q[11]: continue
             out, dry = band_out(xc, q, L, K, p[8]); y += out * w; d += dry * w
+    if par and not anysolo: e = delay(x, K); y = y + e - d; d = e      # entrada + lo que cada punto cambia
     G = 10 ** (p[7] / 20); y = y * G
     if p[6]: y = y - d * G
     return y[K:K + n0]

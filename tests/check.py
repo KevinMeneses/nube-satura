@@ -59,7 +59,7 @@ for p in sorted(D.glob("*.wav")):
 def src_of(name):
     if name.startswith("demo"): return {"24": "f_master", "25": "f_synth", "26": "f_bateria", "27": "f_voces"}[name[4:6]]
     return "808" if name in ("m_harm12", "m_harm24", "phone808") or name.startswith("ms_mono") else "s50_m6" if name.startswith("fund") else \
-        "burst" if name.startswith(("latency", "ms_latency")) else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
+        "burst" if name.startswith(("latency", "ms_latency", "pq_latency")) else "s7019_m6" if name.startswith("alias") and "7019" in name else "music"
 
 print("\n-- contra el modelo en numpy (mismo algoritmo, muestra a muestra)")
 worst, nm, wname = -400, 0, ""
@@ -94,6 +94,8 @@ if has("null_bypass4"):
     inrange("4 bandas en bypass: respuesta plana (desvio maximo dB, todo el espectro)", np.max(np.abs(db(H[1:]))), 0, 0.001)
 if has("ms_null"):
     y = load("ms_null"); inrange("Mid/Side con todo en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
+for n in ("pq_null", "pq_null_byp"):
+    if has(n): y = load(n); inrange(f"Parametrico, {'sin puntos' if n == 'pq_null' else 'puntos en bypass o mezcla 0'} = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
 if has("mb_null"):
     y = load("mb_null"); inrange("una banda en Mid/Side en bypass = entrada (dB)", db(np.abs(y - sig("music")[:len(y)]).max()), -400, -140)
 if has("mb_todas") and has("ms_b4"): inrange("las 4 bandas en Mid/Side = Mid/Side general (dB)", db(np.abs(load("mb_todas") - load("ms_b4")).max()), -400, -300)
